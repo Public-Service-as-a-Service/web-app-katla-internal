@@ -88,6 +88,7 @@ export const SAML_LOGOUT_CALLBACK_URL = env.SAML_LOGOUT_CALLBACK_URL ?? '';
 export const SAML_SUCCESS_BASE = env.SAML_SUCCESS_BASE ?? '';
 export const SAML_SUCCESS_REDIRECT = env.SAML_SUCCESS_REDIRECT ?? '';
 export const SAML_FAILURE_REDIRECT = env.SAML_FAILURE_REDIRECT ?? '';
+export const MUNICIPALITY_ID = env.MUNICIPALITY_ID ?? '';
 /** @public Optional SAML config, exposed for apps that wire up these flows. */
 export const SAML_FAILURE_REDIRECT_MESSAGE = env.SAML_FAILURE_REDIRECT_MESSAGE ?? '';
 /** @public Optional SAML config, exposed for apps that wire up these flows. */
