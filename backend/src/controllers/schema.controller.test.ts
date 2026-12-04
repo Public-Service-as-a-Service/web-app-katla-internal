@@ -75,6 +75,24 @@ describe('SchemaController', () => {
     await expect(new SchemaController().getLatestSchema('broken')).rejects.toMatchObject({ status: 502 });
   });
 
+  it.each([null, 'not an object', ['an', 'array']])('reports a bad gateway when the schema definition is %j', async value => {
+    schemaMocks.get.mockResolvedValueOnce({ data: { ...jsonSchema, value }, message: 'success' });
+
+    await expect(new SchemaController().getLatestSchema('lop_salary_extra_disbursement')).rejects.toMatchObject({ status: 502 });
+  });
+
+  it.each([null, 'not an object', ['an', 'array']])('reports a bad gateway when the UI schema is %j', async value => {
+    schemaMocks.get.mockResolvedValueOnce({ data: jsonSchema, message: 'success' }).mockResolvedValueOnce({ data: { value }, message: 'success' });
+
+    await expect(new SchemaController().getLatestSchema('lop_salary_extra_disbursement')).rejects.toMatchObject({ status: 502 });
+  });
+
+  it('reports a bad gateway when JsonSchema returns another schema than the one requested', async () => {
+    schemaMocks.get.mockResolvedValueOnce({ data: jsonSchema, message: 'success' });
+
+    await expect(new SchemaController().getSchemaById('2281_other_schema_1.0')).rejects.toMatchObject({ status: 502 });
+  });
+
   it('returns an empty UI schema when the form has none', async () => {
     schemaMocks.get.mockResolvedValueOnce({ data: jsonSchema, message: 'success' }).mockRejectedValueOnce(new HttpException(404, 'Not found'));
 

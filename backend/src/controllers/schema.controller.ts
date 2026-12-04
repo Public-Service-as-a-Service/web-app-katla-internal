@@ -9,6 +9,7 @@ import authMiddleware from '@/middlewares/auth.middleware';
 import { SchemaResponseDTO } from '@/responses/schema.response';
 import ApiService from '@/services/api.service';
 import { logger } from '@/utils/logger';
+import { mapSchemaResponse, mapUiSchema } from '@/utils/schema-response-mapping';
 
 @Controller()
 export class SchemaController {
@@ -24,7 +25,7 @@ export class SchemaController {
       const uiRes = await this.apiService.get<UiSchema>({
         url: `${this.apiBase}/${MUNICIPALITY_ID}/schemas/${schemaId}/ui-schema`,
       });
-      return (uiRes.data.value as Record<string, unknown> | undefined) ?? {};
+      return mapUiSchema(uiRes.data);
     } catch (error) {
       // Only a missing ui schema is optional. Anything else — upstream failure, malformed body —
       // must not silently render the form without sections and widgets.
@@ -36,17 +37,15 @@ export class SchemaController {
     }
   }
 
-  private async toResponse(schema: JsonSchema): Promise<SchemaResponseDTO> {
-    if (!schema.id || !schema.value) {
-      throw new HttpException(502, 'Invalid JSON schema response: missing schema id or definition');
-    }
+  private async toResponse(schema: JsonSchema, requestedSchemaId?: string): Promise<SchemaResponseDTO> {
+    const result = mapSchemaResponse(schema, requestedSchemaId);
 
     return {
-      schema: schema.value as Record<string, unknown>,
-      schemaId: schema.id,
-      name: schema.name,
-      version: schema.version,
-      uiSchema: await this.fetchUiSchema(schema.id),
+      schema: result.schema,
+      schemaId: result.schemaId,
+      name: result.name,
+      version: result.version,
+      uiSchema: await this.fetchUiSchema(result.schemaId),
     };
   }
 
@@ -61,7 +60,7 @@ export class SchemaController {
       })
     ).data;
 
-    return this.toResponse(schema);
+    return this.toResponse(schema, schemaId);
   }
 
   @Get('/schemas/latest/:schemaName')
