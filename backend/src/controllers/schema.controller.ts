@@ -11,6 +11,10 @@ import ApiService from '@/services/api.service';
 import { logger } from '@/utils/logger';
 import { mapSchemaResponse, mapUiSchema } from '@/utils/schema-response-mapping';
 
+/**
+ * Gives the frontend everything it needs to draw a form: the JSON schema (the data and its rules)
+ * and the UI schema (layout, widgets and sections), fetched from the JsonSchema API in one call.
+ */
 @Controller()
 export class SchemaController {
   private apiService = new ApiService();

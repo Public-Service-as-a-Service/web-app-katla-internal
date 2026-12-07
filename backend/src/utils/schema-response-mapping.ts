@@ -1,7 +1,11 @@
 import { HttpException } from '@/exceptions/HttpException';
 import { SchemaResponseDTO } from '@/responses/schema.response';
 
-/*Comment is coming soon! By Lang :D */
+/**
+ * TypeScript only knows the JsonSchema API's answer as a loose type, so nothing stops a null,
+ * a string or an array from getting through. These helpers check the real values at runtime and
+ * answer 502 (bad gateway) when the API sends something else than a string.
+ */
 
 const requireIdentifier = (value: unknown, context: string): string => {
   if (typeof value !== 'string' || value.trim().length === 0) {
