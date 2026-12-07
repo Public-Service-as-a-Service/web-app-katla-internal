@@ -64,21 +64,10 @@ redigera `.env.development.local` för behov. URLer, nycklar och cert behöver f
    - För backend, i /backend kör `yarn generate:contracts` för att få ned de senaste datamodellerna för samtliga api:er
      -- Justera om så behövs utifrån de uppdaterade modellerna
 
-   - För frontend och admin, se till att backend är igång (`yarn dev`), i respektive paket kör `yarn generate:contracts` för att synca backend med klienten
+   - För frontend, se till att backend är igång (`yarn dev`), i /frontend kör `yarn generate:contracts` för att synca backend med frontend
      -- Justera om så behövs utifrån de uppdaterade modellerna
 
    Genererade filer ska inte handredigeras.
-
-### JSON Schema
-
-Backendens skyddade schema-endpoints hämtar JSON Schema och tillhörande UI-schema från JsonSchema-API:t. De monteras under `BASE_URL_PREFIX` (lokalt `/api`):
-
-| Endpoint | Funktion |
-| --- | --- |
-| `GET /schemas/latest/:schemaName` | Hämtar senaste versionen med namn |
-| `GET /schemas/:schemaId` | Hämtar en specifik version via schema-ID |
-
-Svaret innehåller `schema`, `schemaId`, `name`, `version` och `uiSchema`. Om ett schema saknar UI-schema returneras `uiSchema` som `{}`. Backendens `MUNICIPALITY_ID` och WSO2-prenumeration på JsonSchema-API:t måste vara konfigurerade.
 
 ### Backend-routes och autentisering
 
@@ -113,27 +102,27 @@ Motiveringstexten loggas vid uppstart och fångas i ett snapshot-test, så varje
 
 **Tester** — tre testsviter bevakar skyddet:
 
-| Fil | Vad den testar |
-| --- | --- |
+| Fil                                       | Vad den testar                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------------- |
 | `src/tests/default-auth.metadata.test.ts` | Källkodsnivå: varje route har antingen `@UseBefore(authMiddleware)` eller `@Public()` |
-| `src/tests/default-auth.runtime.test.ts` | Runtime: varje oskyddad route svarar 401 utan session |
-| `src/tests/default-auth.swagger.test.ts` | Swagger UI är nåbar utan session |
+| `src/tests/default-auth.runtime.test.ts`  | Runtime: varje oskyddad route svarar 401 utan session                                 |
+| `src/tests/default-auth.swagger.test.ts`  | Swagger UI är nåbar utan session                                                      |
 
 ### Kvalitetsgrindar & test
 
 Repot har strikta, type-aware kvalitetsgrindar. Kör hela sviten från roten med `yarn verify`
 (fan-out till `backend`, `frontend` och `admin`) eller per paket:
 
-| Kommando            | Vad det gör                                                                        |
-| ------------------- | ---------------------------------------------------------------------------------- |
-| `yarn lint:strict`  | ESLint flat config, `strictTypeChecked`, `any` förbjudet, 0 varningar              |
-| `yarn format:check` | Prettier (LF via `.gitattributes` + `.editorconfig`)                               |
-| `yarn type-check`   | `tsc --noEmit`, `strict` + `noUncheckedIndexedAccess`                              |
-| `yarn knip`         | Blockerar på död kod / oanvända exports / oanvända dependencies                     |
-| `yarn test`         | Vitest (backend: node/SWC, frontend & admin: jsdom + React Testing Library)        |
-| `yarn build`        | Backend build + Next-build för frontend och admin med test-env                      |
-| `yarn test:e2e`     | Playwright (frontend + admin)                                                       |
-| `yarn verify`       | Lint, format, type-check, Knip, unit tests och build för alla paket                 |
+| Kommando            | Vad det gör                                                                 |
+| ------------------- | --------------------------------------------------------------------------- |
+| `yarn lint:strict`  | ESLint flat config, `strictTypeChecked`, `any` förbjudet, 0 varningar       |
+| `yarn format:check` | Prettier (LF via `.gitattributes` + `.editorconfig`)                        |
+| `yarn type-check`   | `tsc --noEmit`, `strict` + `noUncheckedIndexedAccess`                       |
+| `yarn knip`         | Blockerar på död kod / oanvända exports / oanvända dependencies             |
+| `yarn test`         | Vitest (backend: node/SWC, frontend & admin: jsdom + React Testing Library) |
+| `yarn build`        | Backend build + Next-build för frontend och admin med test-env              |
+| `yarn test:e2e`     | Playwright (frontend + admin)                                               |
+| `yarn verify`       | Lint, format, type-check, Knip, unit tests och build för alla paket         |
 
 Git-hooks (husky): **pre-commit** (console.log- + PII-scan + lint-staged), **commit-msg**
 (Conventional Commits), **pre-push** (`yarn verify` för alla paket).
@@ -141,11 +130,13 @@ Använd inte `--no-verify` för att kringgå dem — åtgärda grundorsaken. Se 
 
 ### Språkstöd
 
-Frontend använder `i18next` och `react-i18next` i Next.js App Router. Placera språkfiler i `frontend/locales/<locale>/<namespace>.json`. Tillgängliga språk anges i `frontend/src/app/i18nConfig.ts`; namespaces laddas i `frontend/src/app/[locale]/layout.tsx`. Frontend använder inte `getServerSideProps`.
+För språkstöd används [next-i18next](https://github.com/i18next/next-i18next).
 
-För språkstöd i `admin` används [next-i18next](https://github.com/i18next/next-i18next). Placera språkfiler i `admin/public/locales/<locale>/<namespace>.json`.
+Placera dina språkfiler i `frontend/public/locales/<locale>/<namespace>.json`.
 
-För att det ska fungera med **Next.js** och **SSR** måste du skicka med språkdatat till ServerSideProps i admin-sidor.
+För ytterligare information om språkstöd i `admin` se [Dokumentation om Admin](./admin/README.md)
+
+För att det ska fungera med **Next.js** och **SSR** måste du skicka med språkdatat till ServerSideProps.
 Det gör du genom att lägga till följande till dina page-komponenter (behövs ej i subkomponenter).
 
 ```
@@ -156,12 +147,20 @@ export const getServerSideProps = async ({ locale }) => ({
 });
 ```
 
-För att lägga till ett ytterligare språk i frontend, skapa en mapp med språkets namn och lägg till språket i `frontend/src/app/i18nConfig.ts`. För admin, lägg till språket i `admin/next-i18next.config.js`.
+För att lägga till ett ytterligare språk i frontend, skapa en mapp med språkets namn och lägg till språket i `frontend/src/app/i18nConfig.ts`.
 
 **Exempel för tyska:**
-Skapa `frontend/locales/de/common.json` och `admin/public/locales/de/common.json`.
-Lägg till `de` i respektive språklista (`i18nConfig.ts` och `next-i18next.config.js`).
+Skapa `frontend/public/locales/de/common.json`.
+Ändra next-i18next.config.js:
 
-För ytterligare information om språkstöd i `admin` se [Dokumentation om Admin](./admin/README.md).
+```
+module.exports = {
+  i18n: {
+    defaultLocale: 'sv',
+    locales: ['sv', 'de'],
+  },
+ ...
+};
+```
 
 Som hjälp i VSCode rekommenderas [i18n Ally](https://marketplace.visualstudio.com/items?itemName=Lokalise.i18n-ally).
