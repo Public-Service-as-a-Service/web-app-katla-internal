@@ -3,7 +3,7 @@
 ## APIer som används
 
 Dessa APIer används i projektet, applikationsanvändaren i WSO2 måste prenumerera på dessa.
-Systemet utgår ifrån [api-config.ts](./backend/src/config/api-config.ts)/backend/api-config.ts där dessa står specificerade.
+Systemet utgår ifrån [api-config.ts](./backend/src/config/api-config.ts) där dessa står specificerade.
 
 ## Utveckling
 
@@ -53,6 +53,7 @@ cp .env.example.local .env.test.local
 redigera `.env.development.local` för behov. URLer, nycklar och cert behöver fyllas i korrekt.
 
 - `CLIENT_KEY` och `CLIENT_SECRET` måste fyllas i för att APIerna ska fungera, du måste ha en applikation från WSO2-portalen som abonnerar på de microtjänster du anropar
+- `MUNICIPALITY_ID` måste anges vid backendens uppstart och används vid anrop till JsonSchema-API:t.
 - `SAML_ENTRY_SSO` behöver pekas till en SAML IDP
 - `SAML_IDP_PUBLIC_CERT` ska stämma överens med IDPens cert
 - `SAML_PRIVATE_KEY` och `SAML_PUBLIC_KEY` behöver bara fyllas i korrekt om man kör mot en riktig IDP
@@ -63,8 +64,21 @@ redigera `.env.development.local` för behov. URLer, nycklar och cert behöver f
    - För backend, i /backend kör `yarn generate:contracts` för att få ned de senaste datamodellerna för samtliga api:er
      -- Justera om så behövs utifrån de uppdaterade modellerna
 
-   - För frontend, se till att backend är igång (`yarn dev`), i /frontend kör `yarn generate:contracts` för att synca backend med frontend
+   - För frontend och admin, se till att backend är igång (`yarn dev`), i respektive paket kör `yarn generate:contracts` för att synca backend med klienten
      -- Justera om så behövs utifrån de uppdaterade modellerna
+
+   Genererade filer ska inte handredigeras.
+
+### JSON Schema
+
+Backendens skyddade schema-endpoints hämtar JSON Schema och tillhörande UI-schema från JsonSchema-API:t. De monteras under `BASE_URL_PREFIX` (lokalt `/api`):
+
+| Endpoint | Funktion |
+| --- | --- |
+| `GET /schemas/latest/:schemaName` | Hämtar senaste versionen med namn |
+| `GET /schemas/:schemaId` | Hämtar en specifik version via schema-ID |
+
+Svaret innehåller `schema`, `schemaId`, `name`, `version` och `uiSchema`. Om ett schema saknar UI-schema returneras `uiSchema` som `{}`. Backendens `MUNICIPALITY_ID` och WSO2-prenumeration på JsonSchema-API:t måste vara konfigurerade.
 
 ### Backend-routes och autentisering
 
@@ -127,13 +141,11 @@ Använd inte `--no-verify` för att kringgå dem — åtgärda grundorsaken. Se 
 
 ### Språkstöd
 
-För språkstöd används [next-i18next](https://github.com/i18next/next-i18next).
+Frontend använder `i18next` och `react-i18next` i Next.js App Router. Placera språkfiler i `frontend/locales/<locale>/<namespace>.json`. Tillgängliga språk anges i `frontend/src/app/i18nConfig.ts`; namespaces laddas i `frontend/src/app/[locale]/layout.tsx`. Frontend använder inte `getServerSideProps`.
 
-Placera dina språkfiler i `frontend/public/locales/<locale>/<namespace>.json`.
+För språkstöd i `admin` används [next-i18next](https://github.com/i18next/next-i18next). Placera språkfiler i `admin/public/locales/<locale>/<namespace>.json`.
 
-För ytterligare information om språkstöd i `admin` se [Dokumentation om Admin](./admin/README.md)
-
-För att det ska fungera med **Next.js** och **SSR** måste du skicka med språkdatat till ServerSideProps.
+För att det ska fungera med **Next.js** och **SSR** måste du skicka med språkdatat till ServerSideProps i admin-sidor.
 Det gör du genom att lägga till följande till dina page-komponenter (behövs ej i subkomponenter).
 
 ```
@@ -144,20 +156,12 @@ export const getServerSideProps = async ({ locale }) => ({
 });
 ```
 
-För att lägga till ett ytterligare spåk, skapa en mapp med språkets namn, och lägg sedan till språket i `next-i18next.config.js`.
+För att lägga till ett ytterligare språk i frontend, skapa en mapp med språkets namn och lägg till språket i `frontend/src/app/i18nConfig.ts`. För admin, lägg till språket i `admin/next-i18next.config.js`.
 
 **Exempel för tyska:**
-Skapa `frontend/public/locales/de/common.json`.
-Ändra next-i18next.config.js:
+Skapa `frontend/locales/de/common.json` och `admin/public/locales/de/common.json`.
+Lägg till `de` i respektive språklista (`i18nConfig.ts` och `next-i18next.config.js`).
 
-```
-module.exports = {
-  i18n: {
-    defaultLocale: 'sv',
-    locales: ['sv', 'de'],
-  },
- ...
-};
-```
+För ytterligare information om språkstöd i `admin` se [Dokumentation om Admin](./admin/README.md).
 
 Som hjälp i VSCode rekommenderas [i18n Ally](https://marketplace.visualstudio.com/items?itemName=Lokalise.i18n-ally).
