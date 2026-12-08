@@ -1,5 +1,8 @@
 {
-  "description": "Beskrivning av appen",
+  "title": "Välj hur du vill logga in",
+  "description": "Logga in med ditt konto i Sundsvalls kommun. Har du problem med inloggningen, kontakta IT-servicedesk.",
+  "login": "Logga in",
+  "try_again": "Försök igen",
   "errors": {
     "NOT_AUTHORIZED": "Inte inloggad",
     "SAML_MISSING_GROUP": "Användaren saknar rätt grupper",

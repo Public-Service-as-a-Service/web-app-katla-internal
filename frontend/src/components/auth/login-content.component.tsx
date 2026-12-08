@@ -2,11 +2,10 @@
 
 import LoaderFullScreen from '@components/loader/loader-fullscreen';
 import EmptyLayout from '@layouts/empty-layout/empty-layout.component';
-import { Button, FormErrorMessage } from '@sk-web-gui/react';
+import { Button, FormErrorMessage, Logo } from '@sk-web-gui/react';
 import { apiURL } from '@utils/api-url';
 import { appURL } from '@utils/app-url';
 import { PATH } from '@utils/constants';
-import { capitalize } from 'lodash';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -81,22 +80,30 @@ const LoginContent: React.FC = () => {
 
   return (
     <EmptyLayout>
-      <main>
-        <div className="flex items-center justify-center min-h-screen">
-          <div className="max-w-5xl w-full flex flex-col text-light-primary bg-inverted-background-content p-20 shadow-lg text-left">
-            <div className="mb-14">
-              <h1 className="mb-10 text-xl">{process.env.NEXT_PUBLIC_APP_NAME}</h1>
-              <p className="my-0">{t('login:description')}</p>
-            </div>
+      <div className="min-h-screen bg-background-100">
+        <header className="bg-vattjom-background-100 h-[13.6rem] flex items-center px-64">
+          <Logo className="h-72"aria-label="Sundsvalls kommun" />
+        </header>
 
-            <Button inverted onClick={onLogin} ref={initialFocusRef} data-cy="loginButton">
-              {capitalize(t('common:login'))}
+        <main id="content" className="flex justify-center pt-72 px-24">
+          <div className="w-full max-w-[56rem] bg-background-content border-1 border-divider rounded-cards p-48 flex flex-col gap-24">
+            <h1 className="text-h1-md text-dark-primary m-0">{t('login:title')}</h1>
+            <p className="text-dark-secondary m-0">{t('login:description')}</p>
+
+            {errorMessage && <FormErrorMessage>{errorMessage}</FormErrorMessage>}
+
+            <Button
+              variant="primary"
+              className="self-start"
+              onClick={onLogin}
+              ref={initialFocusRef}
+              data-cy="loginButton"
+            >
+              {errorMessage ? t('login:try_again') : t('login:login')}
             </Button>
-
-            {errorMessage && <FormErrorMessage className="mt-lg">{errorMessage}</FormErrorMessage>}
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </EmptyLayout>
   );
 };
