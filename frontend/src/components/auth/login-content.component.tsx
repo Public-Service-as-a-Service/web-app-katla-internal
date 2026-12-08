@@ -82,7 +82,7 @@ const LoginContent: React.FC = () => {
     <EmptyLayout>
       <div className="min-h-screen bg-background-100">
         <header className="bg-vattjom-background-100 h-[13.6rem] flex items-center px-64">
-          <Logo className="h-72"aria-label="Sundsvalls kommun" />
+          <Logo className="h-72" aria-label="Sundsvalls kommun" />
         </header>
 
         <main id="content" className="flex justify-center pt-72 px-24">
