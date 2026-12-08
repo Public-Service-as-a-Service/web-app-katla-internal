@@ -1,6 +1,10 @@
 {
   "header": {
-    "goto_content": "Hoppa till innehåll"
+    "goto_content": "Hoppa till innehåll",
+    "title": "Formulär",
+    "subtitle": "Lön och pension",
+    "start_page": "Min startsida",
+    "logout": "Logga ut"
   },
   "cookies": {
     "title": "Kakor på {{app}}",
