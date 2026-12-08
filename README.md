@@ -3,7 +3,7 @@
 ## APIer som används
 
 Dessa APIer används i projektet, applikationsanvändaren i WSO2 måste prenumerera på dessa.
-Systemet utgår ifrån [api-config.ts](./backend/src/config/api-config.ts)/backend/api-config.ts där dessa står specificerade.
+Systemet utgår ifrån [api-config.ts](./backend/src/config/api-config.ts) där dessa står specificerade.
 
 ## Utveckling
 
@@ -53,6 +53,7 @@ cp .env.example.local .env.test.local
 redigera `.env.development.local` för behov. URLer, nycklar och cert behöver fyllas i korrekt.
 
 - `CLIENT_KEY` och `CLIENT_SECRET` måste fyllas i för att APIerna ska fungera, du måste ha en applikation från WSO2-portalen som abonnerar på de microtjänster du anropar
+- `MUNICIPALITY_ID` måste anges vid backendens uppstart och används vid anrop till JsonSchema-API:t.
 - `SAML_ENTRY_SSO` behöver pekas till en SAML IDP
 - `SAML_IDP_PUBLIC_CERT` ska stämma överens med IDPens cert
 - `SAML_PRIVATE_KEY` och `SAML_PUBLIC_KEY` behöver bara fyllas i korrekt om man kör mot en riktig IDP
@@ -65,6 +66,8 @@ redigera `.env.development.local` för behov. URLer, nycklar och cert behöver f
 
    - För frontend, se till att backend är igång (`yarn dev`), i /frontend kör `yarn generate:contracts` för att synca backend med frontend
      -- Justera om så behövs utifrån de uppdaterade modellerna
+
+   Genererade filer ska inte handredigeras.
 
 ### Backend-routes och autentisering
 
@@ -99,27 +102,27 @@ Motiveringstexten loggas vid uppstart och fångas i ett snapshot-test, så varje
 
 **Tester** — tre testsviter bevakar skyddet:
 
-| Fil | Vad den testar |
-| --- | --- |
+| Fil                                       | Vad den testar                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------------- |
 | `src/tests/default-auth.metadata.test.ts` | Källkodsnivå: varje route har antingen `@UseBefore(authMiddleware)` eller `@Public()` |
-| `src/tests/default-auth.runtime.test.ts` | Runtime: varje oskyddad route svarar 401 utan session |
-| `src/tests/default-auth.swagger.test.ts` | Swagger UI är nåbar utan session |
+| `src/tests/default-auth.runtime.test.ts`  | Runtime: varje oskyddad route svarar 401 utan session                                 |
+| `src/tests/default-auth.swagger.test.ts`  | Swagger UI är nåbar utan session                                                      |
 
 ### Kvalitetsgrindar & test
 
 Repot har strikta, type-aware kvalitetsgrindar. Kör hela sviten från roten med `yarn verify`
 (fan-out till `backend`, `frontend` och `admin`) eller per paket:
 
-| Kommando            | Vad det gör                                                                        |
-| ------------------- | ---------------------------------------------------------------------------------- |
-| `yarn lint:strict`  | ESLint flat config, `strictTypeChecked`, `any` förbjudet, 0 varningar              |
-| `yarn format:check` | Prettier (LF via `.gitattributes` + `.editorconfig`)                               |
-| `yarn type-check`   | `tsc --noEmit`, `strict` + `noUncheckedIndexedAccess`                              |
-| `yarn knip`         | Blockerar på död kod / oanvända exports / oanvända dependencies                     |
-| `yarn test`         | Vitest (backend: node/SWC, frontend & admin: jsdom + React Testing Library)        |
-| `yarn build`        | Backend build + Next-build för frontend och admin med test-env                      |
-| `yarn test:e2e`     | Playwright (frontend + admin)                                                       |
-| `yarn verify`       | Lint, format, type-check, Knip, unit tests och build för alla paket                 |
+| Kommando            | Vad det gör                                                                 |
+| ------------------- | --------------------------------------------------------------------------- |
+| `yarn lint:strict`  | ESLint flat config, `strictTypeChecked`, `any` förbjudet, 0 varningar       |
+| `yarn format:check` | Prettier (LF via `.gitattributes` + `.editorconfig`)                        |
+| `yarn type-check`   | `tsc --noEmit`, `strict` + `noUncheckedIndexedAccess`                       |
+| `yarn knip`         | Blockerar på död kod / oanvända exports / oanvända dependencies             |
+| `yarn test`         | Vitest (backend: node/SWC, frontend & admin: jsdom + React Testing Library) |
+| `yarn build`        | Backend build + Next-build för frontend och admin med test-env              |
+| `yarn test:e2e`     | Playwright (frontend + admin)                                               |
+| `yarn verify`       | Lint, format, type-check, Knip, unit tests och build för alla paket         |
 
 Git-hooks (husky): **pre-commit** (console.log- + PII-scan + lint-staged), **commit-msg**
 (Conventional Commits), **pre-push** (`yarn verify` för alla paket).
@@ -144,7 +147,7 @@ export const getServerSideProps = async ({ locale }) => ({
 });
 ```
 
-För att lägga till ett ytterligare spåk, skapa en mapp med språkets namn, och lägg sedan till språket i `next-i18next.config.js`.
+För att lägga till ett ytterligare språk i frontend, skapa en mapp med språkets namn och lägg till språket i `frontend/src/app/i18nConfig.ts`.
 
 **Exempel för tyska:**
 Skapa `frontend/public/locales/de/common.json`.
