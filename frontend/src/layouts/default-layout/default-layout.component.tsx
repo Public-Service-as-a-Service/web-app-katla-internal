@@ -1,40 +1,42 @@
 'use client';
 
-import { CookieConsent, Footer, Header, Link } from '@sk-web-gui/react';
+import { useUserStore } from '@services/user-service/user-service';
+import { Avatar, Button, CookieConsent, Footer, Header, Link } from '@sk-web-gui/react';
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useShallow } from 'zustand/react/shallow';
 
 interface DefaultLayoutProps {
   children: ReactNode;
-  headerTitle?: string;
-  headerSubtitle?: string;
   preContent?: ReactNode;
   postContent?: ReactNode;
-  logoLinkHref?: string;
 }
 
 const appName = process.env.NEXT_PUBLIC_APP_NAME ?? 'Web App Starter';
+const startPageUrl = process.env.NEXT_PUBLIC_START_PAGE_URL ?? '/';
 
-export default function DefaultLayout({
-  headerTitle = appName,
-  headerSubtitle = '',
-  children,
-  preContent,
-  postContent,
-  logoLinkHref = '/',
-}: DefaultLayoutProps) {
+const initialsOf = (name: string) =>
+  name
+    .split(' ')
+    .filter(Boolean)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
+export default function DefaultLayout({ children, preContent, postContent }: DefaultLayoutProps) {
   const router = useRouter();
   const { t } = useTranslation();
+  const user = useUserStore(useShallow((state) => state.user));
+
+  const headerTitle = t('layout:header.title');
+  const headerSubtitle = t('layout:header.subtitle');
 
   const setFocusToMain = () => {
     const contentElement = document.getElementById('content');
     contentElement?.focus();
-  };
-
-  const handleLogoClick = () => {
-    router.push(logoLinkHref);
   };
 
   return (
@@ -46,9 +48,36 @@ export default function DefaultLayout({
       <Header
         title={headerTitle}
         subtitle={headerSubtitle}
-        aria-label={`${headerTitle}${headerSubtitle ? ` ${headerSubtitle}` : ''}`}
-        logoLinkOnClick={handleLogoClick}
-      />
+        aria-label={`${headerTitle} ${headerSubtitle}`}
+        logoLinkOnClick={() => {
+          window.location.assign(startPageUrl);
+        }}
+        userMenu={
+          <div className="flex items-center gap-16">
+            <span>SV</span>
+            {user.name && <Avatar initials={initialsOf(user.name)} size="sm" rounded />}
+            <Button
+              variant="tertiary"
+              size="sm"
+              onClick={() => {
+                router.push('/logout');
+              }}
+            >
+              {t('layout:header.logout')}
+            </Button>
+          </div>
+        }
+      >
+        <Link
+          href={startPageUrl}
+          variant="tertiary"
+          strong
+          size="sm"
+          className="mr-auto ml-32 no-underline hover:underline"
+        >
+          ← {t('layout:header.start_page')}
+        </Link>
+      </Header>
 
       {preContent}
 
