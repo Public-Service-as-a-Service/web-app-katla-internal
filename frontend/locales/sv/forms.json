@@ -13,5 +13,18 @@
     "copy": "Kopiera rad {{position}}",
     "move_up": "Flytta rad {{position}} uppåt",
     "move_down": "Flytta rad {{position}} nedåt"
+  },
+  "page": {
+    "cancel": "Avbryt",
+    "loading": "Laddar formuläret",
+    "not_found": {
+      "title": "Formuläret finns inte",
+      "text": "Det finns inget formulär med den här adressen. Gå tillbaka till din startsida och öppna formuläret därifrån."
+    },
+    "load_error": {
+      "title": "Formuläret kunde inte hämtas",
+      "text": "Något gick fel när formuläret skulle hämtas. Försök igen om en stund.",
+      "retry": "Försök igen"
+    }
   }
 }

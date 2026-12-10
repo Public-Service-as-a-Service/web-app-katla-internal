@@ -9,25 +9,7 @@ interface LocaleLayoutProps {
   params: Promise<{ locale: string }>;
 }
 
-const namespaces = [
-  'common',
-  'paths',
-  'layout',
-  'login',
-  'example',
-  'form-example',
-  'forms',
-  'validation',
-  'form-example-2',
-  'form-example-3',
-  'form-example-4',
-  'form-example-5',
-  'form-example-6',
-  'form-example-7',
-  'form-example-8',
-  'form-example-9',
-  'form-example-10',
-];
+const namespaces = ['common', 'paths', 'layout', 'login', 'example', 'forms', 'validation'];
 
 const LocaleLayout = async ({ children, params }: LocaleLayoutProps) => {
   const { locale } = await params;
