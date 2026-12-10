@@ -13,6 +13,10 @@
  * - Unused AOT functions are removed (fieldTitleFromSchema, getJsonValueSchemaValidator), and
  *   exports only used within their own file are no longer exported (knip)
  * - SchemaForm takes an `id` for the form element, so buttons outside the form can submit it
+ * - SchemaForm reports errors and active x-stops through onErrors, for an error summary
+ * - AJV's `if` errors ("must match then schema") are dropped; the `required` error names the field
+ * - Validation goes live after the first submit attempt, also when it fails (in external only
+ *   after a valid one)
  *
  * Compare with the source using this list before pulling in new changes from it.
  */
@@ -26,11 +30,13 @@ import { ROW_INDEX_PLACEHOLDER } from '@components/json/utils/row-index-placehol
 import { stripHiddenFields } from '@components/json/utils/schema-conditions';
 import { jsonWidgets } from '@components/json/widgets';
 import Form, { IChangeEvent } from '@rjsf/core';
-import type { RJSFSchema, UiSchema } from '@rjsf/utils';
+import type { RJSFSchema, RJSFValidationError, UiSchema } from '@rjsf/utils';
 import { focusFirstInvalidField } from '@utils/focus-first-error';
+import { activeStops, stopAnchor, stopsOfSchema } from '@utils/schema-stops';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { errorSummaryOf, type FormFieldError } from '../utils/error-summary';
 import createJsonErrorTransformer from '../utils/schema-form-error-handling';
 import { getFormSchemaValidator } from './form-schema-validator';
 
@@ -64,6 +70,11 @@ interface SchemaFormProps {
   formData?: Record<string, unknown>;
   onChange?: (data: Record<string, unknown>, e?: IChangeEvent) => void;
   onSubmit?: (payload: Record<string, unknown>, e: IChangeEvent) => void;
+  /**
+   * Called on every submit attempt with what is wrong, or an empty list when the form was sent.
+   * When given, the caller shows the errors and moves focus; the form does not.
+   */
+  onErrors?: (errors: FormFieldError[]) => void;
   hideSubmitButton?: boolean;
   showValidation?: boolean;
   disabled?: boolean;
@@ -78,12 +89,14 @@ export default function SchemaForm({
   formData,
   onChange,
   onSubmit,
+  onErrors,
   hideSubmitButton = false,
   showValidation,
   disabled = false,
   compact = false,
 }: SchemaFormProps) {
   const { t } = useTranslation('validation');
+  const { t: tForms } = useTranslation();
   const [localData, setLocalData] = useState<Record<string, unknown>>({});
   const [hasSubmitted, setHasSubmitted] = useState(false);
 
@@ -105,12 +118,50 @@ export default function SchemaForm({
     [formData, onChange, schema]
   );
 
+  const reportErrors = useCallback(
+    (errors: FormFieldError[]) => {
+      setHasSubmitted(true);
+      if (onErrors) {
+        onErrors(errors);
+        return;
+      }
+      // The error marks render in the next update, so focus moves once they are in place.
+      requestAnimationFrame(() => {
+        focusFirstInvalidField();
+      });
+    },
+    [onErrors]
+  );
+
   const handleSubmit = useCallback(
     (e: IChangeEvent<Record<string, unknown>>) => {
+      const answers = e.formData ?? {};
+
+      // A stop is an answer the form cannot be sent with. The schema itself is valid, so the stops
+      // are checked here, after the engine's own validation has passed.
+      const stops = activeStops(stopsOfSchema(schema), answers).flatMap((stop) => {
+        const anchor = stopAnchor(stop);
+        if (!anchor) return [];
+        const title = (schema.properties?.[anchor] as RJSFSchema | undefined)?.title;
+        return [{ fieldId: `root_${anchor}`, label: title ?? anchor, message: stop.text }];
+      });
+      if (stops.length > 0) {
+        reportErrors(stops);
+        return;
+      }
+
       setHasSubmitted(true);
-      onSubmit?.(e.formData ?? {}, e);
+      onErrors?.([]);
+      onSubmit?.(answers, e);
     },
-    [onSubmit]
+    [onErrors, onSubmit, reportErrors, schema]
+  );
+
+  const handleError = useCallback(
+    (errors: RJSFValidationError[]) => {
+      reportErrors(errorSummaryOf(errors, schema, tForms, uiSchema));
+    },
+    [reportErrors, schema, tForms, uiSchema]
   );
 
   const errorTransformer = useMemo(() => createJsonErrorTransformer(schema, t), [schema, t]);
@@ -133,12 +184,7 @@ export default function SchemaForm({
       formContext={formContext}
       onChange={handleChange}
       onSubmit={handleSubmit}
-      // The error marks render in the next update, so focus moves once they are in place.
-      onError={() => {
-        requestAnimationFrame(() => {
-          focusFirstInvalidField();
-        });
-      }}
+      onError={handleError}
       validator={validator}
       widgets={jsonWidgets}
       templates={{

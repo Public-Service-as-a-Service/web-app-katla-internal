@@ -60,54 +60,58 @@ function getLimitFromSchema(
 
 function createJsonErrorTransformer(schema: RJSFSchema, t: TFunction) {
   return (errors: RJSFValidationError[]): RJSFValidationError[] =>
-    errors.map((e) => {
-      if (e.name === 'required') {
-        return { ...e, message: t(validationKey('required')) };
-      }
-
-      // Handle minLength/maxLength - both standard AJV and custom keyword
-      if (e.name === 'minLength' || e.name === 'maxLength' || e.message?.includes(`"${e.name}"`)) {
-        const keyword = e.name as 'minLength' | 'maxLength';
-        const limit =
-          hasLimit(e) ? e.params.limit : getLimitFromSchema(schema, e.property?.replace('.', '') ?? '', keyword);
-        if (limit !== undefined) {
-          const translationKey = keyword === 'minLength' ? 'min_length' : 'max_length';
-          return { ...e, message: t(validationKey(translationKey), { limit }) };
+    errors
+      // AJV reports a failed if/then twice: as the missing field ("required") and as `if` on the
+      // object holding it. Only the first says which field to fix.
+      .filter((e) => e.name !== 'if')
+      .map((e) => {
+        if (e.name === 'required') {
+          return { ...e, message: t(validationKey('required')) };
         }
-      }
 
-      // Handle other limit-based errors using lookup table
-      const limitTranslationKey = limitErrorMap[e.name ?? ''];
-      if (limitTranslationKey && hasLimit(e)) {
-        return { ...e, message: t(validationKey(limitTranslationKey), { limit: e.params.limit }) };
-      }
+        // Handle minLength/maxLength - both standard AJV and custom keyword
+        if (e.name === 'minLength' || e.name === 'maxLength' || e.message?.includes(`"${e.name}"`)) {
+          const keyword = e.name as 'minLength' | 'maxLength';
+          const limit =
+            hasLimit(e) ? e.params.limit : getLimitFromSchema(schema, e.property?.replace('.', '') ?? '', keyword);
+          if (limit !== undefined) {
+            const translationKey = keyword === 'minLength' ? 'min_length' : 'max_length';
+            return { ...e, message: t(validationKey(translationKey), { limit }) };
+          }
+        }
 
-      if (e.name === 'pattern') {
-        return { ...e, message: t(validationKey('pattern')) };
-      }
+        // Handle other limit-based errors using lookup table
+        const limitTranslationKey = limitErrorMap[e.name ?? ''];
+        if (limitTranslationKey && hasLimit(e)) {
+          return { ...e, message: t(validationKey(limitTranslationKey), { limit: e.params.limit }) };
+        }
 
-      if (e.name === 'format' && hasFormat(e)) {
-        const translationKey = formatMap[e.params.format];
-        return {
-          ...e,
-          message: t(
-            validationKey(translationKey ?? 'format'),
-            translationKey ? undefined : { format: e.params.format }
-          ),
-        };
-      }
+        if (e.name === 'pattern') {
+          return { ...e, message: t(validationKey('pattern')) };
+        }
 
-      if (e.name === 'enum' || e.name === 'not') {
-        return { ...e, message: t(validationKey('required')) };
-      }
+        if (e.name === 'format' && hasFormat(e)) {
+          const translationKey = formatMap[e.params.format];
+          return {
+            ...e,
+            message: t(
+              validationKey(translationKey ?? 'format'),
+              translationKey ? undefined : { format: e.params.format }
+            ),
+          };
+        }
 
-      // Handle const errors (e.g. checkbox that must be true)
-      if (e.name === 'const') {
-        return { ...e, message: t(validationKey('checkbox_required')) };
-      }
+        if (e.name === 'enum' || e.name === 'not') {
+          return { ...e, message: t(validationKey('required')) };
+        }
 
-      return e;
-    });
+        // Handle const errors (e.g. checkbox that must be true)
+        if (e.name === 'const') {
+          return { ...e, message: t(validationKey('checkbox_required')) };
+        }
+
+        return e;
+      });
 }
 
 export default createJsonErrorTransformer;

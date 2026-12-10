@@ -26,5 +26,13 @@
       "text": "Något gick fel när formuläret skulle hämtas. Försök igen om en stund.",
       "retry": "Försök igen"
     }
+  },
+  "summary": {
+    "title_one": "Formuläret går inte att skicka in än. Rätta den här saken:",
+    "title_other": "Formuläret går inte att skicka in än. Rätta de här {{count}} sakerna:",
+    "required_date": "fyll i ett datum",
+    "required_time": "fyll i en tid",
+    "required_choice": "välj ett svar",
+    "required_text": "fyll i ett svar"
   }
 }

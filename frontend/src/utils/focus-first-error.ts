@@ -79,3 +79,22 @@ export function focusFirstInvalidField(root: ParentNode = document): boolean {
 
   return true;
 }
+
+/**
+ * Moves focus to one field showing an error, by its RJSF id, opening the section holding it.
+ * Used by the links in the error summary. Returns false when the field is not on the page.
+ */
+export function focusInvalidField(fieldId: string, root: ParentNode = document): boolean {
+  const field = root.querySelector<HTMLElement>(`[${INVALID_FIELD_ATTRIBUTE}="${CSS.escape(fieldId)}"]`);
+  if (!field) return false;
+
+  expandCollapsedRegions(field);
+
+  if (!revealField(field)) {
+    requestAnimationFrame(() => {
+      revealField(field);
+    });
+  }
+
+  return true;
+}
