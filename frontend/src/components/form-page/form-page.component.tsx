@@ -1,9 +1,12 @@
 'use client';
 
+import { ErrorSummary } from '@components/error-summary/error-summary.component';
 import SchemaForm from '@components/json/schema/schema-form.component';
+import type { FormFieldError } from '@components/json/utils/error-summary';
 import type { RJSFSchema, UiSchema } from '@rjsf/utils';
 import { Alert, Breadcrumb, Button, Link, Spinner } from '@sk-web-gui/react';
 import { startPageUrl } from '@utils/start-page-url';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useFormSchema } from './use-form-schema';
@@ -50,6 +53,15 @@ function ErrorMessage({ title, text }: { title: string; text: string }) {
 export function FormPage({ formId }: FormPageProps) {
   const { t } = useTranslation();
   const { state, retry } = useFormSchema(formId);
+
+  const [errors, setErrors] = useState<FormFieldError[]>([]);
+  const [submitAttempt, setSubmitAttempt] = useState(0);
+  const summaryRef = useRef<HTMLDivElement>(null);
+
+  // Every failed Skicka moves focus to the summary, also when the errors are the same as last time.
+  useEffect(() => {
+    if (errors.length > 0) summaryRef.current?.focus();
+  }, [errors, submitAttempt]);
 
   if (state.status === 'loading') {
     return (
@@ -106,6 +118,7 @@ export function FormPage({ formId }: FormPageProps) {
           <FormActions />
         </div>
         {schema.description && <p className="m-0">{schema.description}</p>}
+        {errors.length > 0 && <ErrorSummary ref={summaryRef} errors={errors} />}
       </header>
 
       <div className="rounded-16 border-1 border-divider bg-background-content p-32">
@@ -117,6 +130,10 @@ export function FormPage({ formId }: FormPageProps) {
           schema={schema}
           uiSchema={formUiSchema}
           hideSubmitButton
+          onErrors={(next) => {
+            setErrors(next);
+            setSubmitAttempt((current) => current + 1);
+          }}
         />
       </div>
 
