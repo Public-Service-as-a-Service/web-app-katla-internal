@@ -15,7 +15,7 @@ interface DefaultLayoutProps {
 }
 
 const appName = process.env.NEXT_PUBLIC_APP_NAME ?? 'Web App Starter';
-const startPageUrl = process.env.NEXT_PUBLIC_START_PAGE_URL ?? '/';
+import { startPageUrl } from '@utils/start-page-url';
 
 const initialsOf = (name: string) =>
   name

@@ -1,0 +1,128 @@
+'use client';
+
+import SchemaForm from '@components/json/schema/schema-form.component';
+import type { RJSFSchema, UiSchema } from '@rjsf/utils';
+import { Alert, Breadcrumb, Button, Link, Spinner } from '@sk-web-gui/react';
+import { startPageUrl } from '@utils/start-page-url';
+import { useTranslation } from 'react-i18next';
+
+import { useFormSchema } from './use-form-schema';
+
+interface FormPageProps {
+  formId: string;
+}
+
+/** The id of the form element, so the buttons above and below the form can submit it. */
+const FORM_ELEMENT_ID = 'schema-form';
+
+/** The start page may be outside this app, so Avbryt leaves with a full page load. */
+const leaveForm = () => {
+  window.location.assign(startPageUrl);
+};
+
+function FormActions() {
+  const { t } = useTranslation();
+  return (
+    <div className="flex gap-12">
+      <Button variant="secondary" size="sm" rounded onClick={leaveForm}>
+        {t('forms:page.cancel')}
+      </Button>
+      <Button variant="primary" size="sm" rounded type="submit" form={FORM_ELEMENT_ID}>
+        {t('forms:submit_button_default')}
+      </Button>
+    </div>
+  );
+}
+
+function ErrorMessage({ title, text }: { title: string; text: string }) {
+  return (
+    <Alert type="error">
+      <Alert.Icon />
+      <Alert.Content>
+        <Alert.Content.Title>{title}</Alert.Content.Title>
+        <Alert.Content.Description>{text}</Alert.Content.Description>
+      </Alert.Content>
+    </Alert>
+  );
+}
+
+/** One form, fetched by its id (the schema name) and rendered with the form engine. */
+export function FormPage({ formId }: FormPageProps) {
+  const { t } = useTranslation();
+  const { state, retry } = useFormSchema(formId);
+
+  if (state.status === 'loading') {
+    return (
+      <section className="flex justify-center py-64" aria-busy="true">
+        <Spinner size={4} aria-label={t('forms:page.loading')} />
+      </section>
+    );
+  }
+
+  if (state.status === 'not-found') {
+    return (
+      <section className="flex flex-col gap-24 max-w-screen-md">
+        <ErrorMessage title={t('forms:page.not_found.title')} text={t('forms:page.not_found.text')} />
+        <div>
+          <Link href={startPageUrl}>← {t('layout:header.start_page')}</Link>
+        </div>
+      </section>
+    );
+  }
+
+  if (state.status === 'failed') {
+    return (
+      <section className="flex flex-col gap-24 max-w-screen-md">
+        <ErrorMessage title={t('forms:page.load_error.title')} text={t('forms:page.load_error.text')} />
+        <div>
+          <Button variant="secondary" onClick={retry}>
+            {t('forms:page.load_error.retry')}
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
+  const { schemaId } = state.form;
+  const schema = state.form.schema as RJSFSchema;
+  const uiSchema = state.form.uiSchema as UiSchema<Record<string, unknown>>;
+  // The page shows the description under the title, so the form does not repeat it at the top.
+  const formUiSchema = { ...uiSchema, 'ui:options': { ...uiSchema['ui:options'], hideDescription: true } };
+
+  return (
+    <section className="flex flex-col gap-20 max-w-screen-lg">
+      <Breadcrumb>
+        <Breadcrumb.Item>
+          <Breadcrumb.Link href={startPageUrl}>{t('layout:header.start_page')}</Breadcrumb.Link>
+        </Breadcrumb.Item>
+        <Breadcrumb.Item currentPage>
+          <Breadcrumb.Link href="#">{schema.title}</Breadcrumb.Link>
+        </Breadcrumb.Item>
+      </Breadcrumb>
+
+      <header className="flex flex-col gap-20">
+        <div className="flex flex-wrap items-center justify-between gap-16">
+          {schema.title && <h1 className="m-0">{schema.title}</h1>}
+          <FormActions />
+        </div>
+        {schema.description && <p className="m-0">{schema.description}</p>}
+      </header>
+
+      <div className="rounded-16 border-1 border-divider bg-background-content p-32">
+        <SchemaForm
+          // The form's state belongs to one schema version; a new version starts it over.
+          key={schemaId}
+          id={FORM_ELEMENT_ID}
+          schemaId={schemaId}
+          schema={schema}
+          uiSchema={formUiSchema}
+          hideSubmitButton
+        />
+      </div>
+
+      <div className="flex justify-end">
+        <FormActions />
+      </div>
+    </section>
+  );
+}

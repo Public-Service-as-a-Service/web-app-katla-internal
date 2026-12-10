@@ -12,6 +12,7 @@
  * - `??` instead of `||` in schema-form-error-handling.ts (lint rule here)
  * - Unused AOT functions are removed (fieldTitleFromSchema, getJsonValueSchemaValidator), and
  *   exports only used within their own file are no longer exported (knip)
+ * - SchemaForm takes an `id` for the form element, so buttons outside the form can submit it
  *
  * Compare with the source using this list before pulling in new changes from it.
  */
@@ -55,6 +56,8 @@ function collectSchemasById(schema: RJSFSchema, id = 'root', collected: Record<s
 }
 
 interface SchemaFormProps {
+  /** The id of the `<form>` element, so buttons outside the form can submit it (`form` attribute). */
+  id?: string;
   schemaId: string;
   schema: RJSFSchema;
   uiSchema?: UiSchema<Record<string, unknown>>;
@@ -68,6 +71,7 @@ interface SchemaFormProps {
 }
 
 export default function SchemaForm({
+  id,
   schemaId,
   schema,
   uiSchema = {},
@@ -122,6 +126,7 @@ export default function SchemaForm({
 
   return (
     <Form
+      id={id}
       schema={schema}
       uiSchema={uiSchema}
       formData={data}
