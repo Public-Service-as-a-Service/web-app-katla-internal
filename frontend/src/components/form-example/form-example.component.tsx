@@ -1,8 +1,8 @@
 'use client';
 
+import SchemaForm from '@components/json/schema/schema-form.component';
 import type { SchemaResponseDTO } from '@data-contracts/backend/data-contracts';
-import Form from '@rjsf/core';
-import validator from '@rjsf/validator-ajv8';
+import type { UiSchema } from '@rjsf/utils';
 import { getLatestFormSchema } from '@services/form-schema-service';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -35,7 +35,11 @@ export const FormExample = () => {
   return (
     <section className="flex flex-col gap-16 max-w-screen-lg">
       <h1>{bundle.name ?? t('form-example:title')}</h1>
-      <Form schema={bundle.schema} validator={validator} />
+      <SchemaForm
+        schemaId={bundle.schemaId}
+        schema={bundle.schema}
+        uiSchema={bundle.uiSchema as UiSchema<Record<string, unknown>>}
+      />
     </section>
   );
 };

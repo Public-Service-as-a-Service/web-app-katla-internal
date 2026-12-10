@@ -1,0 +1,150 @@
+{
+  "ui:sections": [
+    {
+      "id": "employee",
+      "title": "Medarbetaren",
+      "icon": "user",
+      "fields": ["employee", "employment", "payType"]
+    },
+    {
+      "id": "absence",
+      "title": "Sjukfrånvaro",
+      "icon": "calendar-days",
+      "fields": [
+        "absenceType",
+        "firstSickDay",
+        "sickNotePeriods",
+        "absenceExtent",
+        "absenceFrom",
+        "absenceTo",
+        "absenceDate",
+        "partOfDayType",
+        "leftAt",
+        "startedAt",
+        "continuedSick",
+        "continuedFrom",
+        "continuedTo",
+        "continuedAbsences",
+        "haveSickNote"
+      ]
+    }
+  ],
+  "employee": {
+    "name": {
+      "ui:widget": "TextWidget"
+    },
+    "personalNumber": {
+      "ui:widget": "TextWidget",
+      "ui:placeholder": "ÅÅÅÅMMDD-XXXX"
+    },
+    "title": {
+      "ui:widget": "TextWidget"
+    },
+    "organization": {
+      "ui:widget": "TextWidget"
+    }
+  },
+  "employment": {
+    "employmentId": {
+      "ui:widget": "TextWidget"
+    },
+    "companyId": {
+      "ui:widget": "TextWidget"
+    },
+    "title": {
+      "ui:widget": "TextWidget"
+    },
+    "workplace": {
+      "ui:widget": "TextWidget"
+    },
+    "administrativeUnit": {
+      "ui:widget": "TextWidget"
+    }
+  },
+  "payType": {
+    "ui:widget": "RadiobuttonWidget"
+  },
+  "absenceType": {
+    "ui:widget": "RadiobuttonWidget"
+  },
+  "firstSickDay": {
+    "ui:widget": "DateWidget"
+  },
+  "sickNotePeriods": {
+    "ui:options": {
+      "addable": true,
+      "orderable": false,
+      "addButtonLabel": "Lägg till period"
+    },
+    "items": {
+      "extent": {
+        "ui:widget": "SelectWidget"
+      },
+      "from": {
+        "ui:widget": "DateWidget"
+      },
+      "to": {
+        "ui:widget": "DateWidget"
+      },
+      "usesTimeCare": {
+        "ui:widget": "RadiobuttonWidget",
+        "ui:description": "Besvaras när omfattningen är under 100 %."
+      },
+      "hasOngoingSchedulePeriod": {
+        "ui:widget": "RadiobuttonWidget",
+        "ui:description": "Besvaras när verksamheten använder TimeCare."
+      }
+    }
+  },
+  "absenceExtent": {
+    "ui:widget": "RadiobuttonWidget"
+  },
+  "absenceFrom": {
+    "ui:widget": "DateWidget"
+  },
+  "absenceTo": {
+    "ui:widget": "DateWidget"
+  },
+  "absenceDate": {
+    "ui:widget": "DateWidget"
+  },
+  "partOfDayType": {
+    "ui:widget": "RadiobuttonWidget"
+  },
+  "leftAt": {
+    "ui:widget": "TimeWidget"
+  },
+  "startedAt": {
+    "ui:widget": "TimeWidget"
+  },
+  "continuedSick": {
+    "ui:widget": "RadiobuttonWidget"
+  },
+  "continuedFrom": {
+    "ui:widget": "DateWidget"
+  },
+  "continuedTo": {
+    "ui:widget": "DateWidget"
+  },
+  "continuedAbsences": {
+    "ui:options": {
+      "addable": true,
+      "orderable": false,
+      "addButtonLabel": "Lägg till dag"
+    },
+    "items": {
+      "date": {
+        "ui:widget": "DateWidget"
+      },
+      "from": {
+        "ui:widget": "TimeWidget"
+      },
+      "to": {
+        "ui:widget": "TimeWidget"
+      }
+    }
+  },
+  "haveSickNote": {
+    "ui:widget": "RadiobuttonWidget"
+  }
+}

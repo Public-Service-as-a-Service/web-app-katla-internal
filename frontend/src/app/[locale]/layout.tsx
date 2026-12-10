@@ -16,6 +16,8 @@ const namespaces = [
   'login',
   'example',
   'form-example',
+  'forms',
+  'validation',
   'form-example-2',
   'form-example-3',
   'form-example-4',
