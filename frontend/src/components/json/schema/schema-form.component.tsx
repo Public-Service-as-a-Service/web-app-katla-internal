@@ -17,6 +17,8 @@
  * - AJV's `if` errors ("must match then schema") are dropped; the `required` error names the field
  * - Validation goes live after the first submit attempt, also when it fails (in external only
  *   after a valid one)
+ * - A list's description is drawn under its title by ArrayFieldTemplate, through the shared
+ *   FieldDescription (in external FieldTemplate draws it, so it lands above the title)
  *
  * Compare with the source using this list before pulling in new changes from it.
  */

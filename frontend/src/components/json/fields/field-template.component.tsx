@@ -1,13 +1,11 @@
 import { isGroupWidgetName } from '@components/json/widgets/group-widget-names';
-import { ariaDescribedByIds, descriptionId, errorId, type FieldTemplateProps, titleId } from '@rjsf/utils';
+import { ariaDescribedByIds, errorId, type FieldTemplateProps, titleId } from '@rjsf/utils';
 import { FormControl, FormErrorMessage, FormLabel } from '@sk-web-gui/react';
 import { INVALID_FIELD_ATTRIBUTE } from '@utils/focus-first-error';
-import { useTranslation } from 'react-i18next';
 
-import { sanitizeFieldDescription } from './sanitize-field-description';
+import { FieldDescription, fieldDescriptionText } from './field-description.component';
 
 export function FieldTemplate(props: FieldTemplateProps) {
-  const { t } = useTranslation('forms');
   const { id, label, required, displayLabel, help, children, uiSchema, rawErrors, schema, disabled, readonly } = props;
 
   const hideLabel = uiSchema?.['ui:options']?.hideLabel;
@@ -27,28 +25,14 @@ export function FieldTemplate(props: FieldTemplateProps) {
   // Flags the field so error navigation finds it, wherever it sits in the form.
   const invalidFieldProps = hasError ? { [INVALID_FIELD_ATTRIBUTE]: id } : {};
 
-  const uiDescription = uiSchema?.['ui:description'];
-  const descriptionText = typeof uiDescription === 'string' ? uiDescription : (schema.description ?? '');
-  const newTabAnnouncementId = `${descriptionId(id)}__new-tab`;
-  const sanitizedDescription = sanitizeFieldDescription(descriptionText, newTabAnnouncementId);
+  const descriptionText = fieldDescriptionText(schema, uiSchema);
+  // RJSF sets displayLabel false for a list of objects, and ArrayFieldTemplate draws its title.
+  // The description has to come after that title, so the list draws it too.
+  const listDrawsDescription = schema.type === 'array' && !displayLabel;
 
   const renderDescription = (position: 'above' | 'below') => {
-    if (!sanitizedDescription.html || hideDescription) return null;
-    const marginClass = position === 'above' ? 'my-10' : 'my-8';
-    return (
-      <>
-        <div
-          id={descriptionId(id)}
-          className={`text-small leading-22 text-muted-foreground ${marginClass} [&_p]:my-8 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4`}
-          dangerouslySetInnerHTML={{ __html: sanitizedDescription.html }}
-        />
-        {sanitizedDescription.hasNewTabLink && (
-          <span id={newTabAnnouncementId} className="sr-only">
-            {t('field_description.new_tab_announcement')}
-          </span>
-        )}
-      </>
-    );
+    if (hideDescription || listDrawsDescription) return null;
+    return <FieldDescription id={id} text={descriptionText} position={position} />;
   };
 
   const fieldContent = (
