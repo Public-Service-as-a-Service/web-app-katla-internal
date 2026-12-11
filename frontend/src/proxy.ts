@@ -1,4 +1,5 @@
 import i18nConfig from '@app/i18nConfig';
+import { isProtectedPath } from '@utils/protected-routes';
 import { NextRequest, NextResponse } from 'next/server';
 import { i18nRouter } from 'next-i18n-router';
 
@@ -11,7 +12,8 @@ export async function proxy(req: NextRequest) {
     return NextResponse.redirect(new URL(envs.adminUrl));
   }
 
-  if (envs.protectedRoutes.includes(pathname)) {
+  // The setting is a comma-separated string of path prefixes, so a plain includes() would match substrings
+  if (isProtectedPath(pathname, envs.protectedRoutes)) {
     const cookieName = 'connect.sid';
     const token = req.cookies.get(cookieName)?.value ?? '';
 
