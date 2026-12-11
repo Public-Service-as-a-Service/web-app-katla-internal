@@ -73,7 +73,7 @@ export function FormPage({ formId }: FormPageProps) {
 
   if (state.status === 'not-found') {
     return (
-      <section className="flex flex-col gap-24 max-w-screen-md">
+      <section className="flex flex-col gap-24 w-full max-w-[960px] mx-auto">
         <ErrorMessage title={t('forms:page.not_found.title')} text={t('forms:page.not_found.text')} />
         <div>
           <Link href={startPageUrl}>← {t('layout:header.start_page')}</Link>
@@ -84,7 +84,7 @@ export function FormPage({ formId }: FormPageProps) {
 
   if (state.status === 'failed') {
     return (
-      <section className="flex flex-col gap-24 max-w-screen-md">
+      <section className="flex flex-col gap-24 w-full max-w-[960px] mx-auto">
         <ErrorMessage title={t('forms:page.load_error.title')} text={t('forms:page.load_error.text')} />
         <div>
           <Button variant="secondary" onClick={retry}>
@@ -102,7 +102,7 @@ export function FormPage({ formId }: FormPageProps) {
   const formUiSchema = { ...uiSchema, 'ui:options': { ...uiSchema['ui:options'], hideDescription: true } };
 
   return (
-    <section className="flex flex-col gap-20 max-w-screen-lg">
+    <section className="flex flex-col gap-20 w-full max-w-[960px] mx-auto">
       <Breadcrumb>
         <Breadcrumb.Item>
           <Breadcrumb.Link href={startPageUrl}>{t('layout:header.start_page')}</Breadcrumb.Link>
@@ -121,7 +121,7 @@ export function FormPage({ formId }: FormPageProps) {
         {errors.length > 0 && <ErrorSummary ref={summaryRef} errors={errors} />}
       </header>
 
-      <div className="rounded-16 border-1 border-divider bg-background-content p-32">
+      <div className="rounded-16 border-1 border-divider bg-background-content p-16 md:p-32">
         <SchemaForm
           // The form's state belongs to one schema version; a new version starts it over.
           key={schemaId}
