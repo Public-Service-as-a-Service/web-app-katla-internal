@@ -4,16 +4,22 @@
       "id": "employee",
       "title": "Medarbetaren",
       "icon": "user",
+      "defaultOpen": true,
       "fields": ["employee", "employment", "payType"]
     },
     {
-      "id": "absence",
-      "title": "Sjukfrånvaro",
+      "id": "monthly",
+      "title": "Sjukfrånvaro, månadsavlönad",
       "icon": "calendar-days",
+      "defaultOpen": true,
+      "fields": ["absenceType", "firstSickDay", "sickNotePeriods"]
+    },
+    {
+      "id": "hourly",
+      "title": "Sjukfrånvaro, timavlönad",
+      "icon": "clock",
+      "defaultOpen": true,
       "fields": [
-        "absenceType",
-        "firstSickDay",
-        "sickNotePeriods",
         "absenceExtent",
         "absenceFrom",
         "absenceTo",
@@ -25,11 +31,32 @@
         "continuedFrom",
         "continuedTo",
         "continuedAbsences",
-        "haveSickNote"
+        "hasMedicalCertificate"
       ]
     }
   ],
+  "ui:order": [
+    "employee",
+    "employment",
+    "payType",
+    "absenceType",
+    "firstSickDay",
+    "sickNotePeriods",
+    "absenceExtent",
+    "absenceFrom",
+    "absenceTo",
+    "absenceDate",
+    "partOfDayType",
+    "leftAt",
+    "startedAt",
+    "continuedSick",
+    "continuedFrom",
+    "continuedTo",
+    "continuedAbsences",
+    "hasMedicalCertificate"
+  ],
   "employee": {
+    "ui:order": ["name", "personalNumber", "title", "organization"],
     "name": {
       "ui:widget": "TextWidget"
     },
@@ -45,6 +72,7 @@
     }
   },
   "employment": {
+    "ui:order": ["employmentId", "companyId", "title", "workplace", "administrativeUnit"],
     "employmentId": {
       "ui:widget": "TextWidget"
     },
@@ -74,9 +102,17 @@
     "ui:options": {
       "addable": true,
       "orderable": false,
-      "addButtonLabel": "Lägg till period"
+      "addButtonLabel": "Lägg till period",
+      "itemTitle": "Period"
     },
     "items": {
+      "ui:order": ["extent", "from", "to", "usesTimeCare", "hasOngoingSchedulePeriod"],
+      "ui:rows": [
+        {
+          "fields": ["from", "to"],
+          "gap": "gap-24"
+        }
+      ],
       "extent": {
         "ui:widget": "SelectWidget"
       },
@@ -88,11 +124,11 @@
       },
       "usesTimeCare": {
         "ui:widget": "RadiobuttonWidget",
-        "ui:description": "Besvaras när omfattningen är under 100 %."
+        "ui:description": "Besvaras när omfattningen är under 100 %. Svarar du Nej bifogar du schemat för deltidsarbete under Bilagor."
       },
       "hasOngoingSchedulePeriod": {
         "ui:widget": "RadiobuttonWidget",
-        "ui:description": "Besvaras när verksamheten använder TimeCare."
+        "ui:description": "Besvaras när verksamheten använder TimeCare. Svarar du Ja bifogar du schemat som gäller till nästa schemaperiod börjar under Bilagor."
       }
     }
   },
@@ -130,9 +166,17 @@
     "ui:options": {
       "addable": true,
       "orderable": false,
-      "addButtonLabel": "Lägg till dag"
+      "addButtonLabel": "Lägg till dag",
+      "itemTitle": "Pass"
     },
     "items": {
+      "ui:order": ["date", "from", "to"],
+      "ui:rows": [
+        {
+          "fields": ["date", "from", "to"],
+          "gap": "gap-24"
+        }
+      ],
       "date": {
         "ui:widget": "DateWidget"
       },
@@ -144,7 +188,8 @@
       }
     }
   },
-  "haveSickNote": {
-    "ui:widget": "RadiobuttonWidget"
+  "hasMedicalCertificate": {
+    "ui:widget": "RadiobuttonWidget",
+    "ui:description": "Svarar du Ja bifogar du läkarintyget under Bilagor längst ner i formuläret."
   }
 }
