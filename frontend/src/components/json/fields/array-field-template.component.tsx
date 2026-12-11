@@ -2,6 +2,7 @@
 import {
   type ArrayFieldTemplateItemType,
   type ArrayFieldTemplateProps,
+  descriptionId,
   getTemplate,
   getUiOptions,
   titleId,
@@ -10,25 +11,34 @@ import { Button } from '@sk-web-gui/react';
 import { ArrowDown, ArrowUp, Copy, Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { FieldDescription, fieldDescriptionText } from './field-description.component';
+
 /**
  * Dynamic tables — `type: "array"` of objects, OpenE's DynamicTableQuery. RJSF's own template is
  * Bootstrap 3 markup the app ships no styles for, which leaves a zero-sized add button under a
  * heading and no way to fill the table in.
  *
- * Only the title is rendered here: FieldTemplate renders the description for every field, and
- * RJSF sets `displayLabel` false for object arrays, so the label is this template's to draw.
+ * RJSF sets `displayLabel` false for object arrays, so the title is this template's to draw, and
+ * the description with it: drawn in FieldTemplate it would land above the title.
  */
 export function ArrayFieldTemplate(props: ArrayFieldTemplateProps) {
   const { t } = useTranslation('forms');
-  const { canAdd, disabled, idSchema, items, onAddClick, readonly, registry, required, title, uiSchema } = props;
+  const { canAdd, disabled, idSchema, items, onAddClick, readonly, registry, required, schema, title, uiSchema } =
+    props;
 
   const uiOptions = getUiOptions(uiSchema);
   const ItemTemplate = getTemplate<'ArrayFieldItemTemplate'>('ArrayFieldItemTemplate', registry, uiOptions);
   const addButtonLabel = uiOptions.addButtonLabel;
   const addLabel = typeof addButtonLabel === 'string' && addButtonLabel ? addButtonLabel : t('array.add');
+  const description = uiOptions.hideDescription ? '' : fieldDescriptionText(schema, uiSchema);
 
   return (
-    <fieldset id={idSchema.$id} className="m-0 min-w-0 w-full border-0 p-0" disabled={!!disabled || !!readonly}>
+    <fieldset
+      id={idSchema.$id}
+      className="m-0 min-w-0 w-full border-0 p-0"
+      disabled={!!disabled || !!readonly}
+      aria-describedby={description ? descriptionId(idSchema.$id) : undefined}
+    >
       {title && (
         <legend
           id={titleId(idSchema.$id)}
@@ -38,6 +48,8 @@ export function ArrayFieldTemplate(props: ArrayFieldTemplateProps) {
           {required ? '*' : ''}
         </legend>
       )}
+
+      {description && <FieldDescription id={idSchema.$id} text={description} position="below" />}
 
       {items.length > 0 && (
         <div className="mt-8 flex flex-col gap-16">
