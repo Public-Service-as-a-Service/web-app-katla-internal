@@ -67,13 +67,25 @@ export default function DefaultLayout({ children, preContent, postContent }: Def
             </Button>
           </div>
         }
+
+        mobileMenu={
+          <Button
+            variant="tertiary"
+            size="sm"
+            onClick={() => {
+              router.push('/logout');
+            }}
+          >
+            {t('layout:header.logout')}
+          </Button>
+        }
       >
         <Link
           href={startPageUrl}
           variant="tertiary"
           strong
           size="sm"
-          className="mr-auto ml-32 no-underline hover:underline"
+          className="mr-auto ml-32 no-underline hover:underline hidden md:inline-flex mr-auto ml-32 no-underline hover:underline"
         >
           ← {t('layout:header.start_page')}
         </Link>
@@ -82,7 +94,10 @@ export default function DefaultLayout({ children, preContent, postContent }: Def
       {preContent}
 
       <div className="main-container flex-grow relative w-full flex flex-col">
-        <div className="main-content-padding">{children}</div>
+        <div className="main-content-padding">
+          {/* Same side padding and max width as sk-web-gui's Header, so content lines up with the logo */}
+          <div className="main-content-container">{children}</div>
+        </div>
       </div>
 
       {postContent}

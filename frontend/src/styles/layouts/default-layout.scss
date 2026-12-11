@@ -18,4 +18,12 @@
   .next-link-a {
     @apply sr-only focus:not-sr-only bg-inverted-background-content border-2 border-black p-4 text-inverted-body inline-block focus:absolute focus:top-0 focus:left-0 focus:right-0 focus:m-auto focus:w-80 text-center;
   }
+
+  .main-content-padding {
+    @apply pt-[30px] pb-20 px-12 md:px-32 xl:px-80 w-full flex flex-col grow;
+  }
+
+  .main-content-container {
+    @apply w-full max-w-content mx-auto flex flex-col grow;
+  }
 }

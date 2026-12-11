@@ -120,7 +120,8 @@ function SectionDisclosure({ section, status, children }: SectionDisclosureProps
         )}
         <Disclosure.Button />
       </Disclosure.Header>
-      <Disclosure.Content>{children}</Disclosure.Content>
+      {/* The alt variant indents content to line up with the title; on mobile that space is needed for the fields */}
+      <Disclosure.Content className="max-md:!ml-0 max-md:!mr-0 max-md:!pr-0">{children}</Disclosure.Content>
     </Disclosure>
   );
 }
@@ -186,7 +187,10 @@ function renderFields(
 
       return withStops(
         rowKey,
-        <div key={rowKey} className={`flex ${compact ? 'flex-col gap-32' : (row.gap ?? '') || 'gap-32'}`}>
+        <div
+          key={rowKey}
+          className={`flex ${compact ? 'flex-col gap-32' : `flex-col md:flex-row ${(row.gap ?? '') || 'gap-32'}`}`}
+        >
           {visibleRowFields.map((f) => {
             const prop = properties.find((p) => p.name === f);
             return prop ?
