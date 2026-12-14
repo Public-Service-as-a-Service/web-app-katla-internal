@@ -7,12 +7,12 @@ import { getMockFormSchema } from './mock-form-schemas';
 
 describe('mock form schemas', () => {
   it('has the sick leave form and nothing under unknown names', () => {
-    expect(getMockFormSchema('lop_sick_leave')?.schemaId).toBe('mock_lop_sick_leave_1.0');
+    expect(getMockFormSchema('lia-test-sick-leave')?.schemaId).toBe('mock_lia-test-sick-leave_1.0');
     expect(getMockFormSchema('unknown')).toBeUndefined();
   });
 
   it('renders the sick leave form with the form engine', () => {
-    const mock = getMockFormSchema('lop_sick_leave');
+    const mock = getMockFormSchema('lia-test-sick-leave');
     if (!mock) throw new Error('mock missing');
 
     render(
@@ -24,10 +24,11 @@ describe('mock form schemas', () => {
     );
 
     expect(screen.getByText('Medarbetaren')).toBeInTheDocument();
-    expect(screen.queryByText('Sjukfrånvaro')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sjukfrånvaro, månadsavlönad')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('radio', { name: 'Månadsavlönad' }));
-    expect(screen.getByText('Sjukfrånvaro')).toBeInTheDocument();
+    expect(screen.getByText('Sjukfrånvaro, månadsavlönad')).toBeInTheDocument();
+    expect(screen.queryByText('Sjukfrånvaro, timavlönad')).not.toBeInTheDocument();
     expect(screen.getByText('Sjukfrånvaron avser')).toBeInTheDocument();
   });
 });
