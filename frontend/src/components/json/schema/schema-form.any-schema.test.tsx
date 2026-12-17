@@ -40,4 +40,18 @@ describe('SchemaForm conditions', () => {
     // TimeCare is only asked when the extent is under 100 %, and no extent is chosen yet.
     expect(queryByText('Använder verksamheten TimeCare för planering av schema?')).not.toBeInTheDocument();
   });
+
+  describe('SchemaForm before the first submit', () => {
+    it('does not show required fields as invalid', () => {
+      const sickLeave = TEST_SCHEMAS.find((test) => test.name === 'lia-test-sick-leave');
+      if (!sickLeave) throw new Error('lia-test-sick-leave is missing from TEST_SCHEMAS');
+      const { container } = render(
+        <SchemaForm schemaId="test" schema={sickLeave.schema} uiSchema={sickLeave.uiSchema} />
+      );
+
+      // sk-web-gui draws inputs and selects that match :invalid red. Radios are only drawn red by aria-invalid.
+      expect(container.querySelectorAll('input:not([type="radio"]):invalid, select:invalid')).toHaveLength(0);
+      expect(container.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0);
+    });
+  });
 });
