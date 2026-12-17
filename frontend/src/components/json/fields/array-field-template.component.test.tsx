@@ -47,31 +47,31 @@ describe('ArrayFieldTemplate', () => {
     );
 
     expect(screen.queryByText('En rad per period i läkarintyget.')).not.toBeInTheDocument();
+  });
 
-    it("numbers the rows with the table's itemTitle", () => {
-      render(
-        <SchemaForm
-          schemaId="test_1.0"
-          schema={listSchema}
-          uiSchema={{ periods: { 'ui:options': { itemTitle: 'Period' } } }}
-        />
-      );
+  it("numbers the rows with the table's itemTitle", () => {
+    render(
+      <SchemaForm
+        schemaId="test_1.0"
+        schema={listSchema}
+        uiSchema={{ periods: { 'ui:options': { itemTitle: 'Period' } } }}
+      />
+    );
 
-      const add = screen.getByRole('button', { name: 'array.add' });
-      fireEvent.click(add);
-      fireEvent.click(add);
+    const add = screen.getByRole('button', { name: 'array.add' });
+    fireEvent.click(add);
+    fireEvent.click(add);
 
-      expect(screen.getByText('Period 1')).toBeInTheDocument();
-      expect(screen.getByText('Period 2')).toBeInTheDocument();
-    });
+    expect(screen.getByText('Period 1')).toBeInTheDocument();
+    expect(screen.getByText('Period 2')).toBeInTheDocument();
+  });
 
-    it('uses the generic row title without an itemTitle', () => {
-      render(<SchemaForm schemaId="test_1.0" schema={listSchema} uiSchema={{}} />);
+  it('uses the generic row title without an itemTitle', () => {
+    render(<SchemaForm schemaId="test_1.0" schema={listSchema} uiSchema={{}} />);
 
-      fireEvent.click(screen.getByRole('button', { name: 'array.add' }));
+    fireEvent.click(screen.getByRole('button', { name: 'array.add' }));
 
-      expect(screen.getByText('array.row')).toBeInTheDocument();
-      expect(screen.queryByText(/^Period/)).not.toBeInTheDocument();
-    });
+    expect(screen.getByText('array.row')).toBeInTheDocument();
+    expect(screen.queryByText(/^Period/)).not.toBeInTheDocument();
   });
 });
