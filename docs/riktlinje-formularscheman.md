@@ -19,7 +19,7 @@ Vi mätte senaste versionen av alla 40 scheman i JsonSchema (test) 2026-11-30. A
 5. **Villkor** skrivs som `allOf: [{ "if": …, "then": … }]` på objektets nivå.
    - Fält som visas och döljs ska ligga på roten. Villkorsmotorn kan bara visa rotegenskaper.
    - `if.properties` paras alltid med `if.required`.
-   - `then.required` betyder *synligt och obligatoriskt*. `then.properties: { "fält": true }` betyder *synligt*.
+   - `then.required` betyder _synligt och obligatoriskt_. `then.properties: { "fält": true }` betyder _synligt_.
    - Ett villkorat fält står aldrig i objektets egen `required`.
    - Inget `else`, det läses inte.
    - I `if` får bara `const`, `enum`, `properties`, `required`, `contains`, `allOf`, `anyOf`, `oneOf` och `not` användas.
@@ -29,6 +29,7 @@ Vi mätte senaste versionen av alla 40 scheman i JsonSchema (test) 2026-11-30. A
    ```json
    "x-attachments": [{ "key": "UPPER_SNAKE_CASE", "label": "…", "description": "…", "requiredWhen": { … } }]
    ```
+
    - `key` är samma som bilagans syfte (attachment purpose) i SupportManagement, och samma i alla scheman.
    - `"requiredWhen": {}` betyder alltid obligatorisk. Saknas `requiredWhen` är bilagan frivillig.
    - JsonSchema validerar inte bilagor. Det gör appen.
@@ -43,7 +44,7 @@ Vi mätte senaste versionen av alla 40 scheman i JsonSchema (test) 2026-11-30. A
 
 ### UI-schemat
 
-1. **Widgets**: bara de kanoniska namnen, som är samma i Draken och katlorna: `TextWidget`, `RadiobuttonWidget`, `CheckboxWidget`, `CheckboxGroupWidget`, `SelectWidget`, `ComboboxWidget`, `DateWidget`, `TimeWidget`, `TexteditorWidget`. Ett okänt namn ger en ostylad standardkomponent utan varning. `TextareaWidget` finns också men är rich text, se Fällor.
+1. **Widgets**: bara de kanoniska namnen, som är samma i Draken och katlorna: `TextWidget`, `RadiobuttonWidget`, `CheckboxWidget`, `CheckboxGroupWidget`, `SelectWidget`, `ComboboxWidget`, `DateWidget`, `TimeWidget`, `TexteditorWidget`. Ett okänt namn kraschar inte formuläret: fältet får standardkomponenten för sin typ, ostylad, och en varning skrivs i webbläsarens konsol. `TextareaWidget` finns också men är rich text, se Fällor.
 2. **Sektioner**: `ui:sections` med `id`, `title`, `icon`, `defaultOpen` och `fields`. Varje fält står i exakt en sektion. Sektionernas `id` ändras inte, översättningar binder mot dem.
 3. **Övrigt**: `ui:order`, `ui:description` och `ui:options` (till exempel `addable`, `orderable` och `addButtonLabel` för listor).
 
@@ -91,7 +92,11 @@ Schemanamn: `lop_salary_extra_disbursement`
       ]
     },
     "date": { "title": "Datum", "type": "string", "format": "date" },
-    "otherDescription": { "title": "Beskriv vad det gäller", "type": "string", "minLength": 1 }
+    "otherDescription": {
+      "title": "Beskriv vad det gäller",
+      "type": "string",
+      "minLength": 1
+    }
   },
   "allOf": [
     {

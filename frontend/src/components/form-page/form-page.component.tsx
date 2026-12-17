@@ -9,6 +9,7 @@ import { startPageUrl } from '@utils/start-page-url';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { FormRenderBoundary } from './form-render-boundary.component';
 import { useFormSchema } from './use-form-schema';
 
 interface FormPageProps {
@@ -97,6 +98,8 @@ export function FormPage({ formId }: FormPageProps) {
 
   const { schemaId } = state.form;
   const schema = state.form.schema as RJSFSchema;
+  // A schema without a title still needs a heading and a breadcrumb, so its name stands in.
+  const title = typeof schema.title === 'string' && schema.title.trim() ? schema.title : (state.form.name ?? formId);
   const uiSchema = state.form.uiSchema as UiSchema<Record<string, unknown>>;
   // The page shows the description under the title, so the form does not repeat it at the top.
   const formUiSchema = { ...uiSchema, 'ui:options': { ...uiSchema['ui:options'], hideDescription: true } };
@@ -108,13 +111,13 @@ export function FormPage({ formId }: FormPageProps) {
           <Breadcrumb.Link href={startPageUrl}>{t('layout:header.start_page')}</Breadcrumb.Link>
         </Breadcrumb.Item>
         <Breadcrumb.Item currentPage>
-          <Breadcrumb.Link href="#">{schema.title}</Breadcrumb.Link>
+          <Breadcrumb.Link href="#">{title}</Breadcrumb.Link>
         </Breadcrumb.Item>
       </Breadcrumb>
 
       <header className="flex flex-col gap-20">
         <div className="flex flex-wrap items-center justify-between gap-16">
-          {schema.title && <h1 className="m-0">{schema.title}</h1>}
+          <h1 className="m-0">{title}</h1>
           <FormActions />
         </div>
         {schema.description && <p className="m-0">{schema.description}</p>}
@@ -122,19 +125,30 @@ export function FormPage({ formId }: FormPageProps) {
       </header>
 
       <div className="rounded-16 border-1 border-divider bg-background-content p-16 md:p-32">
-        <SchemaForm
+        <FormRenderBoundary
           // The form's state belongs to one schema version; a new version starts it over.
           key={schemaId}
-          id={FORM_ELEMENT_ID}
-          schemaId={schemaId}
-          schema={schema}
-          uiSchema={formUiSchema}
-          hideSubmitButton
-          onErrors={(next) => {
-            setErrors(next);
-            setSubmitAttempt((current) => current + 1);
-          }}
-        />
+          fallback={
+            <div className="flex flex-col gap-16">
+              <ErrorMessage title={t('forms:page.render_error.title')} text={t('forms:page.render_error.text')} />
+              <div>
+                <Link href={startPageUrl}>← {t('layout:header.start_page')}</Link>
+              </div>
+            </div>
+          }
+        >
+          <SchemaForm
+            id={FORM_ELEMENT_ID}
+            schemaId={schemaId}
+            schema={schema}
+            uiSchema={formUiSchema}
+            hideSubmitButton
+            onErrors={(next) => {
+              setErrors(next);
+              setSubmitAttempt((current) => current + 1);
+            }}
+          />
+        </FormRenderBoundary>
       </div>
 
       <div className="flex justify-end">
