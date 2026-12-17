@@ -25,6 +25,10 @@
       "title": "Formuläret kunde inte hämtas",
       "text": "Något gick fel när formuläret skulle hämtas. Försök igen om en stund.",
       "retry": "Försök igen"
+    },
+    "render_error": {
+      "title": "Formuläret kunde inte visas",
+      "text": "Något i formuläret gick inte att visa. Försök igen senare, eller kontakta Lön och pension om felet finns kvar."
     }
   },
   "summary": {

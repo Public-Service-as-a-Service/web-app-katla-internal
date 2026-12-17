@@ -1,0 +1,1291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stadigvarande serveringstillstånd",
+  "type": "object",
+  "properties": {
+    "isAuthorizedSignatory": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "YES",
+          "title": "Ja"
+        },
+        {
+          "const": "NO",
+          "title": "Nej"
+        }
+      ],
+      "title": "Är du firmatecknare?"
+    },
+    "invoiceAddressSameAsCompany": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "YES",
+          "title": "Ja"
+        },
+        {
+          "const": "NO",
+          "title": "Nej"
+        }
+      ],
+      "title": "Är fakturaadressen samma som företagets adress?",
+      "description": "Kommunen kan komma att ta ut en avgift. Om du vill att fakturan ska gå till den adress som företaget är registrerad på anger du \"Ja\" i fältet nedan. Om du vill att fakturan ska gå till en annan adress anger du \"Nej\" och fyller sedan i den. Du har även möjlighet att ange en fakturareferens."
+    },
+    "invoiceRecipient": {
+      "type": "object",
+      "properties": {
+        "careOf": {
+          "type": "string",
+          "title": "c/o"
+        },
+        "street": {
+          "type": "string",
+          "title": "Utdelningsadress"
+        },
+        "postalCode": {
+          "type": "string",
+          "title": "Postnummer",
+          "pattern": "^\\d{3}\\s?\\d{2}$"
+        },
+        "city": {
+          "type": "string",
+          "title": "Postort"
+        }
+      },
+      "required": ["street", "postalCode", "city"],
+      "title": "Fakturamottagare"
+    },
+    "invoiceReference": {
+      "type": "string",
+      "title": "Fakturareferens",
+      "description": "Ange här om du vill att fakturan ska ha någon specifik märkning, exempelvis ett namn eller nummer."
+    },
+    "businessDescriptionChoice": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "DESCRIBE",
+          "title": "Jag vill skriva verksamhetsbeskrivningen i formuläret"
+        },
+        {
+          "const": "UPLOAD",
+          "title": "Jag vill bifoga verksamhetsbeskrivningen som fil"
+        }
+      ],
+      "title": "Verksamhetsbeskrivning",
+      "description": "Du måste lämna en detaljerad beskrivning av företagets verksamhet.\n\nHur vill du lämna verksamhetsbeskrivningen?"
+    },
+    "businessDescription": {
+      "type": "string",
+      "title": "Verksamhetsbeskrivning"
+    },
+    "knowledgeOfAlcoholAct": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "PASSED_KNOWLEDGE_TEST",
+          "title": "Jag eller annan person som är ansvarig i företaget har genomfört och fått godkänt på Folkhälsomyndighetens kunskapsprov under de senaste 5 åren"
+        },
+        {
+          "const": "RUNS_OTHER_LICENSED_BUSINESS",
+          "title": "Jag eller annan person som är ansvarig i företaget driver annat företag med gällande serveringstillstånd idag"
+        },
+        {
+          "const": "KNOWLEDGE_TEST_REQUIRED",
+          "title": "Jag eller annan person som är ansvarig i företaget behöver skriva kunskapsprovet"
+        }
+      ],
+      "title": "Kunskap om alkohollagen",
+      "description": "För att få ett serveringstillstånd behöver du eller annan person som är ansvarig i företaget ha kunskap om ansvarsfull alkoholservering och alkohollagen. Denna kunskap kan du visa på flera sätt."
+    },
+    "knowledgeTestPassedBy": {
+      "type": "object",
+      "properties": {
+        "personalIdentityNumber": {
+          "type": "string",
+          "title": "Personnummer",
+          "pattern": "^(19|20)?\\d{6}[-+]?\\d{4}$"
+        }
+      },
+      "title": "Personnummer",
+      "description": "Ange personnummer på den person i företaget som har genomfört och fått godkänt på Folkhälsomyndighetens kunskapsprov under de senaste 5 åren."
+    },
+    "otherLicensedBusiness": {
+      "type": "object",
+      "properties": {
+        "organizationNumber": {
+          "type": "string",
+          "title": "Organisationsnummer",
+          "pattern": "^\\d{6}-?\\d{4}$"
+        }
+      },
+      "title": "Organisationsnummer",
+      "description": "Vilket företag med gällande serveringstillstånd driver du eller annan person som är ansvarig i företaget idag?\n\nOm du eller annan företrädare för organisationen har ett serveringstillstånd idag som minst motsvarar den aktuella ansökan, och det inte finns skäl att ifrågasätta kunskaperna, kan det vara så att kunskaperna inte behöver styrkas med ett kunskapsprov."
+    },
+    "knowledgeTestRegistration": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "NOW",
+          "title": "Vill anmäla nu"
+        },
+        {
+          "const": "LATER",
+          "title": "Vill anmäla senare"
+        }
+      ],
+      "title": "Vill du anmäla personer i företaget till kunskapsprovet nu eller senare?",
+      "description": "Om ditt ärende gäller en ansökan om stadigvarande serveringstillstånd så kan inte tillståndet beviljas innan minst en av de personer som du uppger här har genomfört och fått godkänt på kunskapsprovet."
+    },
+    "knowledgeTestParticipants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "title": "Förnamn"
+          },
+          "lastName": {
+            "type": "string",
+            "title": "Efternamn"
+          },
+          "personalIdentityNumber": {
+            "type": "string",
+            "title": "Personnummer"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "title": "Telefonnummer"
+          },
+          "emailAddress": {
+            "type": "string",
+            "title": "E-postadress",
+            "format": "email"
+          }
+        }
+      },
+      "title": "Härmed anmäler jag följande person/personer till att genomföra kunskapsprovet:"
+    },
+    "businessOrientationTypes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "oneOf": [
+          {
+            "const": "RESTAURANT",
+            "title": "Restaurang"
+          },
+          {
+            "const": "NIGHTCLUB_DANCE",
+            "title": "Nattklubb/dans"
+          },
+          {
+            "const": "GAMING",
+            "title": "Spel (OBS! Kräver tillstånd från Lotteriinspektionen)"
+          },
+          {
+            "const": "ENTERTAINMENT",
+            "title": "Underhållning"
+          },
+          {
+            "const": "HOTEL",
+            "title": "Hotell"
+          },
+          {
+            "const": "CATERING_CLOSED_COMPANY",
+            "title": "Catering till slutna sällskap"
+          },
+          {
+            "const": "EVENT",
+            "title": "Evenemang"
+          },
+          {
+            "const": "TRANSPORT_SERVING",
+            "title": "Trafikservering (inrikes trafik på fartyg, luftfartyg eller järnvägståg)"
+          }
+        ]
+      },
+      "title": "Verksamhetens inriktning",
+      "description": "Här ska du ange vilken inriktning du har med din verksamhet. Du ska också förtydliga din inriktning genom att skriva in ytterligare information om verksamheten nedan. Det är ett underlag för kommunens bedömning av din tillståndsansökan. När det gäller den alkoholpolitiska prövningen kontaktar kommunen även andra instanser för deras synpunkter på verksamheten."
+    },
+    "additionalScopes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "oneOf": [
+          {
+            "const": "ROOM_SERVICE",
+            "title": "Rumsservering"
+          },
+          {
+            "const": "MINIBAR",
+            "title": "Minibar"
+          }
+        ]
+      },
+      "title": "Har ni:"
+    },
+    "businessOrientationDescription": {
+      "type": "string",
+      "title": "Beskriv verksamhetens inriktning",
+      "description": "Här ska du med egna ord förtydliga inriktningen på din verksamhet.\n\nExempel på information som är viktig att ange är typ av restaurang, vilka öppettider som gäller, eventuella åldersgränser eller särskild \"profil\" på verksamheten (sportbar, live-musik etc). Ange även verksamhetens primära målgrupp."
+    },
+    "servingAudience": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "PUBLIC",
+          "title": "Enbart till allmänheten"
+        },
+        {
+          "const": "CLOSED_COMPANY",
+          "title": "Enbart till slutet sällskap"
+        },
+        {
+          "const": "PUBLIC_AND_CLOSED_COMPANY",
+          "title": "Både till allmänheten och till slutet sällskap"
+        }
+      ],
+      "title": "Ska servering av alkohol ske till allmänheten eller till slutet sällskap?"
+    },
+    "publicServingPeriod": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "ALL_YEAR",
+          "title": "Året runt"
+        },
+        {
+          "const": "ANNUAL_PERIOD",
+          "title": "Årligen under viss period"
+        }
+      ],
+      "title": "Serveringsperiod för allmänheten"
+    },
+    "publicServingPeriodDates": {
+      "type": "object",
+      "properties": {
+        "fromDate": {
+          "type": "string",
+          "format": "date",
+          "title": "Från och med"
+        },
+        "toDate": {
+          "type": "string",
+          "format": "date",
+          "title": "Till och med"
+        }
+      },
+      "required": ["fromDate", "toDate"],
+      "title": "Ange period för servering till allmänheten"
+    },
+    "publicServingHoursIndoor": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "time",
+          "title": "Från klockan"
+        },
+        "to": {
+          "type": "string",
+          "format": "time",
+          "title": "Till klockan"
+        }
+      },
+      "required": ["from", "to"],
+      "title": "Serveringstider inomhus allmänheten"
+    },
+    "publicServingHoursOutdoor": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "time",
+          "title": "Från klockan"
+        },
+        "to": {
+          "type": "string",
+          "format": "time",
+          "title": "Till klockan"
+        }
+      },
+      "required": ["from", "to"],
+      "title": "Serveringstider utomhus allmänheten"
+    },
+    "closedCompanyServingPeriod": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "ALL_YEAR",
+          "title": "Året runt"
+        },
+        {
+          "const": "ANNUAL_PERIOD",
+          "title": "Årligen under viss period"
+        }
+      ],
+      "title": "Serveringsperiod för slutet sällskap"
+    },
+    "closedCompanyServingPeriodDates": {
+      "type": "object",
+      "properties": {
+        "fromDate": {
+          "type": "string",
+          "format": "date",
+          "title": "Från och med"
+        },
+        "toDate": {
+          "type": "string",
+          "format": "date",
+          "title": "Till och med"
+        }
+      },
+      "required": ["fromDate", "toDate"],
+      "title": "Ange period för servering till slutet sällskap"
+    },
+    "closedCompanyServingHoursIndoor": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "time",
+          "title": "Från klockan"
+        },
+        "to": {
+          "type": "string",
+          "format": "time",
+          "title": "Till klockan"
+        }
+      },
+      "required": ["from", "to"],
+      "title": "Serveringstider inomhus slutet sällskap"
+    },
+    "closedCompanyServingHoursOutdoor": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "time",
+          "title": "Från klockan"
+        },
+        "to": {
+          "type": "string",
+          "format": "time",
+          "title": "Till klockan"
+        }
+      },
+      "required": ["from", "to"],
+      "title": "Serveringstider utomhus slutet sällskap"
+    },
+    "beverages": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "oneOf": [
+          {
+            "const": "STRONG_BEER",
+            "title": "Starköl"
+          },
+          {
+            "const": "WINE",
+            "title": "Vin"
+          },
+          {
+            "const": "SPIRITS",
+            "title": "Spritdrycker"
+          },
+          {
+            "const": "OTHER_FERMENTED_BEVERAGES",
+            "title": "Cider eller andra jästa alkoholdrycker"
+          }
+        ]
+      },
+      "title": "Vilka alkoholdrycker ska serveras?"
+    },
+    "financing": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "oneOf": [
+          {
+            "const": "OWN_FUNDS",
+            "title": "Egna medel"
+          },
+          {
+            "const": "BANK_LOAN",
+            "title": "Banklån"
+          },
+          {
+            "const": "PRIVATE_LOAN",
+            "title": "Privatlån"
+          },
+          {
+            "const": "OTHER_FINANCING",
+            "title": "Annan finansiering (exempelvis Almilån, Bryggerilån eller Revers)"
+          }
+        ]
+      },
+      "title": "Finansiering",
+      "description": "För att så långt det är möjligt säkerställa att restaurangbranschens präglas av sund konkurrens på lika villkor prövas finansieringen av verksamheten när du ansöker om serveringstillstånd. Du måste därför visa hur köpet och investeringar i verksamheten är finansierade samt hur första årets drift av verksamheten är finansierad. Verksamheten kan till exempel vara finansierad med banklån eller privatlån (lån från privatpersoner) och egna sparade medel. Du visar hur verksamheten är finansierad genom att bifoga lånehandlingar från långivaren eller genom kontoutdrag som visar att du sparat ihop till de pengar som du finansierar verksamheten med."
+    },
+    "ownFunds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "bank": {
+            "type": "string",
+            "title": "Bank"
+          },
+          "accountNumber": {
+            "type": "string",
+            "title": "Kontonummer"
+          },
+          "amountSek": {
+            "type": "string",
+            "title": "Belopp (kronor)"
+          }
+        },
+        "required": ["bank", "accountNumber", "amountSek"]
+      },
+      "title": "Egna medel"
+    },
+    "bankLoans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lender": {
+            "type": "string",
+            "title": "Långivare"
+          },
+          "amountSek": {
+            "type": "string",
+            "title": "Belopp (kronor)"
+          }
+        },
+        "required": ["lender", "amountSek"]
+      },
+      "title": "Banklån"
+    },
+    "privateLoans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lender": {
+            "type": "string",
+            "title": "Långivare"
+          },
+          "amountSek": {
+            "type": "string",
+            "title": "Belopp (kronor)"
+          }
+        },
+        "required": ["lender", "amountSek"]
+      },
+      "title": "Privatlån"
+    },
+    "otherFinancing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "loanType": {
+            "type": "string",
+            "title": "Lånetyp"
+          },
+          "lender": {
+            "type": "string",
+            "title": "Långivare"
+          },
+          "amountSek": {
+            "type": "string",
+            "title": "Belopp (kronor)"
+          }
+        },
+        "required": ["loanType", "lender", "amountSek"]
+      },
+      "title": "Annan finansiering"
+    },
+    "financingNotes": {
+      "type": "string",
+      "title": "Övriga upplysningar angående finansieringen"
+    },
+    "premisesName": {
+      "type": "string",
+      "title": "Serveringsställets namn"
+    },
+    "premisesAddressSameAsCompany": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "YES",
+          "title": "Ja"
+        },
+        {
+          "const": "NO",
+          "title": "Nej"
+        }
+      ],
+      "title": "Är serveringsställets besöksadress samma som företagets adress?"
+    },
+    "premisesAddress": {
+      "type": "object",
+      "properties": {
+        "street": {
+          "type": "string",
+          "title": "Gatuadress"
+        },
+        "postalCode": {
+          "type": "string",
+          "title": "Postnummer",
+          "pattern": "^\\d{3}\\s?\\d{2}$"
+        },
+        "city": {
+          "type": "string",
+          "title": "Postort"
+        }
+      },
+      "required": ["street", "postalCode", "city"],
+      "title": "Serveringsställets besöksadress"
+    },
+    "premisesContact": {
+      "type": "object",
+      "properties": {
+        "phoneNumber": {
+          "type": "string",
+          "title": "Telefonnummer"
+        },
+        "emailAddress": {
+          "type": "string",
+          "title": "E-postadress",
+          "format": "email"
+        },
+        "website": {
+          "type": "string",
+          "title": "Hemsida"
+        }
+      },
+      "title": "Kontaktuppgifter till serveringsstället"
+    },
+    "premisesRightOfUseDocuments": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "oneOf": [
+          {
+            "const": "PURCHASE_AGREEMENT",
+            "title": "Köpavtal"
+          },
+          {
+            "const": "TRANSFER_AGREEMENT",
+            "title": "Överlåtelseavtal"
+          },
+          {
+            "const": "LEASE_AGREEMENT",
+            "title": "Hyresavtal"
+          },
+          {
+            "const": "LAND_LEASE_AGREEMENT",
+            "title": "Markupplåtelse"
+          }
+        ]
+      },
+      "title": "Vilka dokument styrker att ni förfogar över lokalen eller ytan?"
+    },
+    "hasCooperationAgreement": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "YES",
+          "title": "Ja"
+        },
+        {
+          "const": "NO",
+          "title": "Nej"
+        }
+      ],
+      "title": "Har ni samarbetsavtal?",
+      "description": "Till exempel med dryckesleverantör eller för delad lokal."
+    },
+    "responsibleServingStaff": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "title": "Förnamn"
+          },
+          "lastName": {
+            "type": "string",
+            "title": "Efternamn"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date",
+            "title": "Födelsedatum"
+          },
+          "fromDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Från och med"
+          }
+        },
+        "required": ["firstName", "lastName", "dateOfBirth", "fromDate"]
+      },
+      "title": "Serveringsansvarig personal",
+      "description": "Under öppettider måste det alltid finnas en serveringsansvarig person på plats i verksamheten. Om inte någon av företagets företrädare är på plats måste en annan utsedd och anmäld serveringsansvarig vara på plats. Nedan anger du namn och födelsedatum till den person eller de personer som är ansvariga för servering av alkohol. En person som är serveringsansvarig måste vara minst 20 år.\n\nHar du inte anställt personal ännu kan du fylla i serveringsansvarig personal vid ett senare tillfälle."
+    },
+    "orderAndSobriety": {
+      "type": "string",
+      "title": "Hur ska ordning och nykterhet säkerställas?"
+    },
+    "seating": {
+      "type": "object",
+      "properties": {
+        "seatsIndoor": {
+          "type": "string",
+          "title": "Antal sittplatser inomhus"
+        },
+        "seatsOutdoor": {
+          "type": "string",
+          "title": "Antal sittplatser på eventuell uteservering"
+        }
+      },
+      "required": ["seatsIndoor"],
+      "title": "Sittplatser i lokalen"
+    },
+    "maxPersonsInPremises": {
+      "type": "object",
+      "properties": {
+        "maxPersons": {
+          "type": "string",
+          "title": "Antal personer"
+        }
+      },
+      "required": ["maxPersons"],
+      "title": "Maximalt antal personer som kommer att vistas i lokalen samtidigt (inklusive personal)"
+    }
+  },
+  "required": [
+    "isAuthorizedSignatory",
+    "businessDescriptionChoice",
+    "invoiceAddressSameAsCompany",
+    "knowledgeOfAlcoholAct",
+    "beverages",
+    "financing",
+    "businessOrientationTypes",
+    "servingAudience",
+    "premisesName",
+    "premisesAddressSameAsCompany",
+    "premisesRightOfUseDocuments",
+    "hasCooperationAgreement",
+    "seating",
+    "maxPersonsInPremises",
+    "orderAndSobriety"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "invoiceAddressSameAsCompany": {
+            "const": "NO"
+          }
+        },
+        "required": ["invoiceAddressSameAsCompany"]
+      },
+      "then": {
+        "properties": {
+          "invoiceRecipient": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "businessDescriptionChoice": {
+            "const": "DESCRIBE"
+          }
+        },
+        "required": ["businessDescriptionChoice"]
+      },
+      "then": {
+        "required": ["businessDescription"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "knowledgeOfAlcoholAct": {
+            "const": "PASSED_KNOWLEDGE_TEST"
+          }
+        },
+        "required": ["knowledgeOfAlcoholAct"]
+      },
+      "then": {
+        "properties": {
+          "knowledgeTestPassedBy": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "knowledgeOfAlcoholAct": {
+            "const": "RUNS_OTHER_LICENSED_BUSINESS"
+          }
+        },
+        "required": ["knowledgeOfAlcoholAct"]
+      },
+      "then": {
+        "properties": {
+          "otherLicensedBusiness": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "knowledgeOfAlcoholAct": {
+            "const": "KNOWLEDGE_TEST_REQUIRED"
+          }
+        },
+        "required": ["knowledgeOfAlcoholAct"]
+      },
+      "then": {
+        "properties": {
+          "knowledgeTestRegistration": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "knowledgeTestRegistration": {
+            "const": "NOW"
+          }
+        },
+        "required": ["knowledgeTestRegistration"]
+      },
+      "then": {
+        "properties": {
+          "knowledgeTestParticipants": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "businessOrientationTypes": {
+            "contains": {
+              "const": "HOTEL"
+            }
+          }
+        },
+        "required": ["businessOrientationTypes"]
+      },
+      "then": {
+        "properties": {
+          "additionalScopes": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "servingAudience": {
+            "enum": ["PUBLIC", "PUBLIC_AND_CLOSED_COMPANY"]
+          }
+        },
+        "required": ["servingAudience"]
+      },
+      "then": {
+        "properties": {
+          "publicServingPeriod": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "publicServingPeriod": {
+            "const": "ANNUAL_PERIOD"
+          }
+        },
+        "required": ["publicServingPeriod"]
+      },
+      "then": {
+        "properties": {
+          "publicServingPeriodDates": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "servingAudience": {
+            "enum": ["PUBLIC", "PUBLIC_AND_CLOSED_COMPANY"]
+          }
+        },
+        "required": ["servingAudience"]
+      },
+      "then": {
+        "properties": {
+          "publicServingHoursIndoor": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "servingAudience": {
+            "enum": ["PUBLIC", "PUBLIC_AND_CLOSED_COMPANY"]
+          }
+        },
+        "required": ["servingAudience"]
+      },
+      "then": {
+        "properties": {
+          "publicServingHoursOutdoor": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "servingAudience": {
+            "enum": ["CLOSED_COMPANY", "PUBLIC_AND_CLOSED_COMPANY"]
+          }
+        },
+        "required": ["servingAudience"]
+      },
+      "then": {
+        "properties": {
+          "closedCompanyServingPeriod": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "closedCompanyServingPeriod": {
+            "const": "ANNUAL_PERIOD"
+          }
+        },
+        "required": ["closedCompanyServingPeriod"]
+      },
+      "then": {
+        "properties": {
+          "closedCompanyServingPeriodDates": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "servingAudience": {
+            "enum": ["CLOSED_COMPANY", "PUBLIC_AND_CLOSED_COMPANY"]
+          }
+        },
+        "required": ["servingAudience"]
+      },
+      "then": {
+        "properties": {
+          "closedCompanyServingHoursIndoor": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "servingAudience": {
+            "enum": ["CLOSED_COMPANY", "PUBLIC_AND_CLOSED_COMPANY"]
+          }
+        },
+        "required": ["servingAudience"]
+      },
+      "then": {
+        "properties": {
+          "closedCompanyServingHoursOutdoor": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "OWN_FUNDS"
+            }
+          }
+        },
+        "required": ["financing"]
+      },
+      "then": {
+        "required": ["ownFunds"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "BANK_LOAN"
+            }
+          }
+        },
+        "required": ["financing"]
+      },
+      "then": {
+        "required": ["bankLoans"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "PRIVATE_LOAN"
+            }
+          }
+        },
+        "required": ["financing"]
+      },
+      "then": {
+        "required": ["privateLoans"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "OTHER_FINANCING"
+            }
+          }
+        },
+        "required": ["financing"]
+      },
+      "then": {
+        "required": ["otherFinancing"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "enum": ["OWN_FUNDS", "BANK_LOAN", "PRIVATE_LOAN", "OTHER_FINANCING"]
+            }
+          }
+        },
+        "required": ["financing"]
+      },
+      "then": {
+        "properties": {
+          "financingNotes": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "premisesAddressSameAsCompany": {
+            "const": "NO"
+          }
+        },
+        "required": ["premisesAddressSameAsCompany"]
+      },
+      "then": {
+        "required": ["premisesAddress"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "knowledgeOfAlcoholAct": {
+            "const": "PASSED_KNOWLEDGE_TEST"
+          }
+        },
+        "required": ["knowledgeOfAlcoholAct"]
+      },
+      "then": {
+        "required": ["knowledgeTestPassedBy"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "knowledgeOfAlcoholAct": {
+            "const": "RUNS_OTHER_LICENSED_BUSINESS"
+          }
+        },
+        "required": ["knowledgeOfAlcoholAct"]
+      },
+      "then": {
+        "required": ["otherLicensedBusiness"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "knowledgeOfAlcoholAct": {
+            "const": "KNOWLEDGE_TEST_REQUIRED"
+          }
+        },
+        "required": ["knowledgeOfAlcoholAct"]
+      },
+      "then": {
+        "required": ["knowledgeTestRegistration"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "knowledgeTestRegistration": {
+            "const": "NOW"
+          }
+        },
+        "required": ["knowledgeTestRegistration"]
+      },
+      "then": {
+        "required": ["knowledgeTestParticipants"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "PRIVATE_LOAN"
+            }
+          }
+        },
+        "required": ["financing"]
+      },
+      "then": {
+        "properties": {
+          "privateLoans": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "OTHER_FINANCING"
+            }
+          }
+        },
+        "required": ["financing"]
+      },
+      "then": {
+        "properties": {
+          "otherFinancing": true
+        }
+      }
+    }
+  ],
+  "x-attachments": [
+    {
+      "key": "POWER_OF_ATTORNEY",
+      "label": "Fullmakt",
+      "requiredWhen": {
+        "properties": {
+          "isAuthorizedSignatory": {
+            "const": "NO"
+          }
+        },
+        "required": ["isAuthorizedSignatory"]
+      }
+    },
+    {
+      "key": "CERTIFICATE_OF_REGISTRATION",
+      "label": "Registreringsbevis från Bolagsverket",
+      "description": "Har du inte något registreringsbevis tillgängligt så kan du hämta ett på verksamt.se."
+    },
+    {
+      "key": "OWNERSHIP_INFORMATION",
+      "label": "Uppgifter om ägarförhållanden",
+      "description": "Handlingar som styrker vilka fysiska personer som finns bakom organisationsnumret. Aktiebolag: dokumentation som visar aktiefördelningen, exempelvis en aktiebok. Handelsbolag och kommanditbolag: dokumentation som visar ägarfördelningen, exempelvis ett bolagsavtal. Förening eller stiftelse: stadgar eller protokoll från konstituerande möte som visar vilka som är firmatecknare. Koncern: information om ägarförhållanden för koncernbolaget utöver handlingen för bolagsformen."
+    },
+    {
+      "key": "TAX_AGENCY_EXTRACT",
+      "label": "Registerutdrag från Skatteverket",
+      "description": "Av registerutdraget framgår om du eller ditt företag är godkänt för F-skatt eller FA-skatt, är momsregistrerat och registrerat som arbetsgivare. Du hämtar ett registerutdrag på verksamt.se."
+    },
+    {
+      "key": "BUSINESS_DESCRIPTION",
+      "label": "Verksamhetsbeskrivning",
+      "requiredWhen": {
+        "properties": {
+          "businessDescriptionChoice": {
+            "const": "UPLOAD"
+          }
+        },
+        "required": ["businessDescriptionChoice"]
+      }
+    },
+    {
+      "key": "BUDGET",
+      "label": "Budget",
+      "description": "Första årets drift, likviditetsbudget för tre månader och samtliga uppstartskostnader.",
+      "requiredWhen": {}
+    },
+    {
+      "key": "MENU",
+      "label": "Meny"
+    },
+    {
+      "key": "BANK_STATEMENT",
+      "label": "Kontoutdrag för egna medel",
+      "requiredWhen": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "OWN_FUNDS"
+            }
+          }
+        },
+        "required": ["financing"]
+      }
+    },
+    {
+      "key": "BANK_LOAN_CERTIFICATE",
+      "label": "Lånebevis för banklån",
+      "requiredWhen": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "BANK_LOAN"
+            }
+          }
+        },
+        "required": ["financing"]
+      }
+    },
+    {
+      "key": "PRIVATE_LOAN_CERTIFICATE",
+      "label": "Lånebevis för privatlån",
+      "requiredWhen": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "PRIVATE_LOAN"
+            }
+          }
+        },
+        "required": ["financing"]
+      }
+    },
+    {
+      "key": "OTHER_FINANCING_CERTIFICATE",
+      "label": "Lånebevis för annan finansiering",
+      "requiredWhen": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "OTHER_FINANCING"
+            }
+          }
+        },
+        "required": ["financing"]
+      }
+    },
+    {
+      "key": "FLOOR_PLAN",
+      "label": "Ritning över serveringsyta och område",
+      "description": "Planritningen ska visa vilken del av lokalen som är serveringsyta, inklusive uteservering och samtliga våningsplan där alkohol serveras. Serveringsytan ska vara överblickbar.",
+      "requiredWhen": {}
+    },
+    {
+      "key": "PURCHASE_AGREEMENT",
+      "label": "Köpavtal",
+      "requiredWhen": {
+        "properties": {
+          "premisesRightOfUseDocuments": {
+            "contains": {
+              "const": "PURCHASE_AGREEMENT"
+            }
+          }
+        },
+        "required": ["premisesRightOfUseDocuments"]
+      }
+    },
+    {
+      "key": "TRANSFER_AGREEMENT",
+      "label": "Överlåtelseavtal",
+      "requiredWhen": {
+        "properties": {
+          "premisesRightOfUseDocuments": {
+            "contains": {
+              "const": "TRANSFER_AGREEMENT"
+            }
+          }
+        },
+        "required": ["premisesRightOfUseDocuments"]
+      }
+    },
+    {
+      "key": "LEASE_AGREEMENT",
+      "label": "Hyresavtal",
+      "requiredWhen": {
+        "properties": {
+          "premisesRightOfUseDocuments": {
+            "contains": {
+              "const": "LEASE_AGREEMENT"
+            }
+          }
+        },
+        "required": ["premisesRightOfUseDocuments"]
+      }
+    },
+    {
+      "key": "LAND_LEASE_AGREEMENT",
+      "label": "Markupplåtelse",
+      "requiredWhen": {
+        "properties": {
+          "premisesRightOfUseDocuments": {
+            "contains": {
+              "const": "LAND_LEASE_AGREEMENT"
+            }
+          }
+        },
+        "required": ["premisesRightOfUseDocuments"]
+      }
+    },
+    {
+      "key": "BUSINESS_AGREEMENT",
+      "label": "Samarbetsavtal",
+      "description": "Till exempel avtal med dryckesleverantör eller om delad lokal.",
+      "requiredWhen": {
+        "properties": {
+          "hasCooperationAgreement": {
+            "const": "YES"
+          }
+        },
+        "required": ["hasCooperationAgreement"]
+      }
+    },
+    {
+      "key": "FIRE_SAFETY_DOCUMENTATION",
+      "label": "Brandskyddsdokumentation",
+      "description": "Brandskyddsdokumentation från brandkonsult eller motsvarande."
+    }
+  ]
+}

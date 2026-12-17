@@ -123,4 +123,36 @@ describe('FormPage error summary', () => {
       expect(screen.queryByText(/summary.title/)).not.toBeInTheDocument();
     });
   });
+
+  describe('FormPage with unusual schemas', () => {
+    beforeEach(() => {
+      getLatest.mockReset();
+    });
+
+    it('uses the schema name as heading and breadcrumb when the schema has no title', async () => {
+      getLatest.mockResolvedValue({
+        ...form,
+        name: 'lia-test-sick-leave',
+        schema: { ...form.schema, title: undefined },
+      });
+      render(<FormPage formId="lia-test-sick-leave" />);
+
+      expect(await screen.findByRole('heading', { name: 'lia-test-sick-leave' })).toBeInTheDocument();
+      expect(screen.getByRole('navigation', { name: /breadcrumb/i })).toHaveTextContent('lia-test-sick-leave');
+    });
+
+    it('shows a message instead of crashing when the form cannot be rendered', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      getLatest.mockResolvedValue({
+        ...form,
+        // A reference to a definition that does not exist makes the form engine throw.
+        schema: { ...form.schema, properties: { name: { $ref: '#/$defs/missing' } } },
+      });
+      render(<FormPage formId="lia-test-sick-leave" />);
+
+      expect(await screen.findByText(/render_error.title/)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Anmälan om sjukfrånvaro' })).toBeInTheDocument();
+      expect(screen.getAllByRole('link', { name: /start_page/ }).length).toBeGreaterThan(0);
+    });
+  });
 });

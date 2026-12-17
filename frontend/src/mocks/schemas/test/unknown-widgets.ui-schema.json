@@ -1,0 +1,14 @@
+{
+  "note": {
+    "ui:widget": "MarkdownWidget"
+  },
+  "when": {
+    "ui:widget": "CalendarWidget"
+  },
+  "choice": {
+    "ui:widget": "SegmentedWidget",
+    "ui:options": {
+      "unknownOption": true
+    }
+  }
+}

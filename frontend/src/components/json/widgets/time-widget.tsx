@@ -53,7 +53,10 @@ export function TimeWidget(props: WidgetProps) {
       value={toInputValue(value)}
       disabled={disabled}
       readOnly={readonly}
-      required={required}
+      // An empty required field matches :invalid, which sk-web-gui draws red before anything is
+      // submitted. The form validates itself (noHtml5Validate), so only aria-required is set.
+      required={false}
+      aria-required={required}
       aria-describedby={describedBy}
       aria-invalid={invalid}
       onBlur={onBlur}

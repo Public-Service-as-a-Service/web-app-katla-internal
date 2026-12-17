@@ -19,7 +19,8 @@
  *   after a valid one)
  * - A list's description is drawn under its title by ArrayFieldTemplate, through the shared
  *   FieldDescription (in external FieldTemplate draws it, so it lands above the title)
- *
+ * - Fields defined only in if/then branches are found too, so their conditions also work in tables
+ * - An unknown `ui:widget` name falls back to the default widget instead of crashing the form
  * Compare with the source using this list before pulling in new changes from it.
  */
 
@@ -28,6 +29,7 @@ import { ArrayFieldItemTemplate, ArrayFieldTemplate } from '@components/json/fie
 import { FieldTemplate } from '@components/json/fields/field-template.component';
 import { ObjectFieldTemplate } from '@components/json/fields/object-field-template.component';
 import { SubmitButtonFieldTemplate } from '@components/json/fields/submit-button-field-template.component';
+import { withKnownWidgets } from '@components/json/utils/known-widgets';
 import { ROW_INDEX_PLACEHOLDER } from '@components/json/utils/row-index-placeholder';
 import { stripHiddenFields } from '@components/json/utils/schema-conditions';
 import { jsonWidgets } from '@components/json/widgets';
@@ -43,13 +45,24 @@ import createJsonErrorTransformer from '../utils/schema-form-error-handling';
 import { getFormSchemaValidator } from './form-schema-validator';
 
 /**
+ * An object's properties, including those that only exist in its if/then branches. A schema may
+ * define a conditional field there instead of in `properties`.
+ */
+function allPropertiesOf(schema: RJSFSchema): [string, RJSFSchema][] {
+  const branches = Array.isArray(schema.allOf) ? (schema.allOf as RJSFSchema[]) : [];
+  const parts = [schema, schema.then, ...branches.map((branch) => branch.then)].filter(
+    (part): part is RJSFSchema => typeof part === 'object' && part !== null
+  );
+  return parts.flatMap((part) => Object.entries((part.properties ?? {}) as Record<string, RJSFSchema>));
+}
+
+/**
  * RJSF names a nested field `${parentId}_${propertyName}`. The ids are built here rather than
  * parsed back, because a property name may itself contain the separator (`ansokan_6116`).
  */
 function collectSchemasById(schema: RJSFSchema, id = 'root', collected: Record<string, RJSFSchema> = {}) {
   collected[id] = schema;
-  const properties = schema.properties as Record<string, RJSFSchema> | undefined;
-  for (const [name, child] of Object.entries(properties ?? {})) {
+  for (const [name, child] of allPropertiesOf(schema)) {
     const childId = `${id}_${name}`;
     if (child.type === 'object') collectSchemasById(child, childId, collected);
     // Every row of a dynamic table renders from the same item schema, but RJSF numbers the rows in
@@ -166,6 +179,16 @@ export default function SchemaForm({
     [reportErrors, schema, tForms, uiSchema]
   );
 
+  // A widget name this app does not have must not take the form down: the field gets the default
+  // widget for its type, and the name is logged so the schema can be fixed.
+  const knownUiSchema = useMemo(
+    () =>
+      withKnownWidgets(uiSchema, jsonWidgets, (widget, path) => {
+        console.warn(`Unknown widget '${widget}' at ${path} in schema ${schemaId}; using the default widget`);
+      }),
+    [uiSchema, schemaId]
+  );
+
   const errorTransformer = useMemo(() => createJsonErrorTransformer(schema, t), [schema, t]);
 
   // Passes the original schema through formContext so ObjectFieldTemplate can read the
@@ -181,7 +204,7 @@ export default function SchemaForm({
     <Form
       id={id}
       schema={schema}
-      uiSchema={uiSchema}
+      uiSchema={knownUiSchema}
       formData={data}
       formContext={formContext}
       onChange={handleChange}

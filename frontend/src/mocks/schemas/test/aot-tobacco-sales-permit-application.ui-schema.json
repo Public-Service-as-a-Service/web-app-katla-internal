@@ -1,0 +1,280 @@
+{
+  "ui:order": [
+    "isAuthorizedSignatory",
+    "invoiceAddressSameAsCompany",
+    "invoiceRecipient",
+    "invoiceReference",
+    "businessDescriptionChoice",
+    "businessDescription",
+    "salesPeriod",
+    "salesStartDate",
+    "salesPeriodDates",
+    "pointOfSaleName",
+    "pointOfSaleAddressSameAsCompany",
+    "pointOfSaleAddress",
+    "pointOfSaleContact",
+    "includesDistanceSelling",
+    "distanceSellingWebsite",
+    "includesParticularlyDangerousProducts",
+    "financing",
+    "ownFunds",
+    "bankLoans",
+    "privateLoans",
+    "otherFinancing",
+    "financingNotes",
+    "hasSupplierAgreement"
+  ],
+  "ui:sections": [
+    {
+      "id": "foretag",
+      "title": "Företag och fakturering",
+      "icon": "building-2",
+      "defaultOpen": true,
+      "fields": [
+        "isAuthorizedSignatory",
+        "invoiceAddressSameAsCompany",
+        "invoiceRecipient",
+        "invoiceReference",
+        "businessDescriptionChoice",
+        "businessDescription"
+      ]
+    },
+    {
+      "id": "ansokan",
+      "title": "Ansökan om tillstånd för försäljning av tobak",
+      "icon": "file-text",
+      "defaultOpen": true,
+      "fields": [
+        "salesPeriod",
+        "salesStartDate",
+        "salesPeriodDates",
+        "pointOfSaleName",
+        "pointOfSaleAddressSameAsCompany",
+        "pointOfSaleAddress",
+        "pointOfSaleContact",
+        "includesDistanceSelling",
+        "distanceSellingWebsite",
+        "includesParticularlyDangerousProducts",
+        "financing",
+        "ownFunds",
+        "bankLoans",
+        "privateLoans",
+        "otherFinancing",
+        "financingNotes",
+        "hasSupplierAgreement"
+      ]
+    }
+  ],
+  "isAuthorizedSignatory": {
+    "ui:widget": "RadiobuttonWidget",
+    "ui:description": "<p>Om du svarar Nej behöver du bifoga en fullmakt som visar att du får företräda företaget. Du bifogar den under Bilagor längst ner i formuläret.</p>"
+  },
+  "invoiceAddressSameAsCompany": {
+    "ui:widget": "RadiobuttonWidget",
+    "ui:description": "<p>Kommunen kan komma att ta ut en avgift. Om du vill att fakturan ska gå till den adress som företaget är registrerad på anger du \"Ja\" i fältet nedan. Om du vill att fakturan ska gå till en annan adress anger du \"Nej\" och fyller sedan i den. Du har även möjlighet att ange en fakturareferens.</p>"
+  },
+  "invoiceRecipient": {
+    "ui:order": ["careOf", "street", "postalCode", "city"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "careOf": {
+      "ui:widget": "TextWidget"
+    },
+    "street": {
+      "ui:widget": "TextWidget"
+    },
+    "postalCode": {
+      "ui:widget": "TextWidget"
+    },
+    "city": {
+      "ui:widget": "TextWidget"
+    },
+    "ui:rows": [
+      {
+        "fields": ["postalCode", "city"],
+        "gap": "gap-24"
+      }
+    ]
+  },
+  "invoiceReference": {
+    "ui:widget": "TexteditorWidget",
+    "ui:options": {
+      "className": "w-full min-h-[14rem]"
+    },
+    "ui:description": "<p>Ange här om du vill att fakturan ska ha någon specifik märkning, exempelvis ett namn eller nummer.</p>"
+  },
+  "businessDescriptionChoice": {
+    "ui:widget": "RadiobuttonWidget",
+    "ui:description": "<p>Du måste lämna en detaljerad beskrivning av företagets verksamhet.</p>\n\n<p>Om du väljer att bifoga en fil bifogar du den under Bilagor längst ner i formuläret.</p>\n\n<p><strong>Hur vill du lämna verksamhetsbeskrivningen?</strong></p>"
+  },
+  "businessDescription": {
+    "ui:widget": "TexteditorWidget",
+    "ui:options": {
+      "className": "w-full min-h-[24rem]"
+    }
+  },
+  "salesPeriod": {
+    "ui:widget": "RadiobuttonWidget"
+  },
+  "salesStartDate": {
+    "ui:order": [],
+    "ui:options": {
+      "showObjectFieldset": true
+    }
+  },
+  "salesPeriodDates": {
+    "ui:order": ["fromDate", "toDate"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "fromDate": {
+      "ui:widget": "DateWidget"
+    },
+    "toDate": {
+      "ui:widget": "DateWidget"
+    },
+    "ui:rows": [
+      {
+        "fields": ["fromDate", "toDate"],
+        "gap": "gap-24"
+      }
+    ]
+  },
+  "pointOfSaleName": {
+    "ui:widget": "TextWidget"
+  },
+  "pointOfSaleAddressSameAsCompany": {
+    "ui:widget": "RadiobuttonWidget"
+  },
+  "pointOfSaleAddress": {
+    "ui:order": ["street", "postalCode", "city"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "street": {
+      "ui:widget": "TextWidget"
+    },
+    "postalCode": {
+      "ui:widget": "TextWidget"
+    },
+    "city": {
+      "ui:widget": "TextWidget"
+    },
+    "ui:rows": [
+      {
+        "fields": ["postalCode", "city"],
+        "gap": "gap-24"
+      }
+    ]
+  },
+  "pointOfSaleContact": {
+    "ui:order": ["phoneNumber", "emailAddress"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "phoneNumber": {
+      "ui:widget": "TextWidget"
+    },
+    "emailAddress": {
+      "ui:widget": "TextWidget"
+    }
+  },
+  "includesDistanceSelling": {
+    "ui:widget": "RadiobuttonWidget",
+    "ui:description": "<p>Distansförsäljning är försäljning av varor via postorder, telefon eller internet där leverantören ansvarar för leveransen av varorna.</p>"
+  },
+  "distanceSellingWebsite": {
+    "ui:widget": "TextWidget"
+  },
+  "includesParticularlyDangerousProducts": {
+    "ui:widget": "RadiobuttonWidget"
+  },
+  "financing": {
+    "ui:widget": "checkboxes",
+    "ui:options": {
+      "multiple": true,
+      "className": "w-full max-w-[48rem]"
+    },
+    "ui:description": "<p>För att så långt det är möjligt säkerställa att restaurangbranschens präglas av sund konkurrens på lika villkor prövas finansieringen av verksamheten när du ansöker om serveringstillstånd. Du måste därför visa hur köpet och investeringar i verksamheten är finansierade samt hur första årets drift av verksamheten är finansierad. Verksamheten kan till exempel vara finansierad med banklån eller privatlån (lån från privatpersoner) och egna sparade medel. Du visar hur verksamheten är finansierad genom att bifoga lånehandlingar från långivaren eller genom kontoutdrag som visar att du sparat ihop till de pengar som du finansierar verksamheten med.</p>"
+  },
+  "ownFunds": {
+    "ui:options": {
+      "addable": true,
+      "orderable": false,
+      "addButtonLabel": "Lägg till"
+    },
+    "items": {
+      "ui:order": ["bank", "accountNumber", "amountSek"],
+      "bank": {
+        "ui:widget": "TextWidget"
+      },
+      "accountNumber": {
+        "ui:widget": "TextWidget"
+      },
+      "amountSek": {
+        "ui:widget": "TextWidget"
+      }
+    }
+  },
+  "bankLoans": {
+    "ui:options": {
+      "addable": true,
+      "orderable": false,
+      "addButtonLabel": "Lägg till"
+    },
+    "items": {
+      "ui:order": ["lender", "amountSek"],
+      "lender": {
+        "ui:widget": "TextWidget"
+      },
+      "amountSek": {
+        "ui:widget": "TextWidget"
+      }
+    }
+  },
+  "privateLoans": {
+    "ui:options": {
+      "addable": true,
+      "orderable": false,
+      "addButtonLabel": "Lägg till"
+    },
+    "items": {
+      "ui:order": ["lender", "amountSek"],
+      "lender": {
+        "ui:widget": "TextWidget"
+      },
+      "amountSek": {
+        "ui:widget": "TextWidget"
+      }
+    }
+  },
+  "otherFinancing": {
+    "ui:options": {
+      "addable": true,
+      "orderable": false,
+      "addButtonLabel": "Lägg till"
+    },
+    "items": {
+      "ui:order": ["loanType", "lender", "amountSek"],
+      "loanType": {
+        "ui:widget": "TextWidget"
+      },
+      "lender": {
+        "ui:widget": "TextWidget"
+      },
+      "amountSek": {
+        "ui:widget": "TextWidget"
+      }
+    }
+  },
+  "financingNotes": {
+    "ui:widget": "TexteditorWidget",
+    "ui:options": {
+      "className": "w-full min-h-[14rem]"
+    }
+  },
+  "hasSupplierAgreement": {
+    "ui:widget": "RadiobuttonWidget"
+  }
+}

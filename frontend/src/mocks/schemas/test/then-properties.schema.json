@@ -1,0 +1,579 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anmälan om sjukfrånvaro",
+  "description": "För dig som chef. Meddela Lön och pension när en medarbetare är sjuk, i stället för att skicka e-post.",
+  "type": "object",
+  "required": ["employee", "employment", "payType"],
+  "properties": {
+    "employee": {
+      "title": "Vilken medarbetare gäller det?",
+      "description": "Sök på namn eller personnummer.",
+      "type": "object",
+      "required": ["name", "personalNumber"],
+      "properties": {
+        "name": {
+          "title": "Namn",
+          "type": "string",
+          "minLength": 1
+        },
+        "personalNumber": {
+          "title": "Personnummer",
+          "type": "string",
+          "pattern": "^[0-9]{8}-[0-9]{4}$"
+        },
+        "title": {
+          "title": "Titel",
+          "type": "string"
+        },
+        "organization": {
+          "title": "Organisation",
+          "type": "string"
+        }
+      }
+    },
+    "employment": {
+      "title": "Vilken anställning gäller det?",
+      "type": "object",
+      "required": ["employmentId", "companyId", "title"],
+      "properties": {
+        "employmentId": {
+          "title": "Anställnings-id",
+          "type": "integer",
+          "minimum": 1
+        },
+        "companyId": {
+          "title": "Arbetsgivare",
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "title": "Befattning",
+          "type": "string",
+          "minLength": 1
+        },
+        "workplace": {
+          "title": "Arbetsplats",
+          "type": "string"
+        },
+        "administrativeUnit": {
+          "title": "Förvaltning",
+          "type": "string"
+        }
+      }
+    },
+    "payType": {
+      "title": "Är medarbetaren månadsavlönad eller timavlönad?",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "MONTHLY",
+          "title": "Månadsavlönad"
+        },
+        {
+          "const": "HOURLY",
+          "title": "Timavlönad"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "payType": {
+            "const": "MONTHLY"
+          }
+        },
+        "required": ["payType"]
+      },
+      "then": {
+        "required": ["absenceType", "sickNotePeriods"],
+        "properties": {
+          "absenceType": {
+            "title": "Sjukfrånvaron avser",
+            "type": "string",
+            "oneOf": [
+              {
+                "const": "NEW",
+                "title": "Ny sjukfrånvaro"
+              },
+              {
+                "const": "EXTENSION",
+                "title": "Förlängning av pågående sjukskrivning"
+              }
+            ]
+          },
+          "sickNotePeriods": {
+            "title": "Sjukskrivningsperioder enligt läkarintyget",
+            "description": "En rad per period i läkarintyget, högst fyra.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["extent", "from", "to"],
+              "properties": {
+                "extent": {
+                  "title": "Omfattning enligt läkarintyget",
+                  "type": "string",
+                  "oneOf": [
+                    {
+                      "const": "PERCENT_25",
+                      "title": "25 %"
+                    },
+                    {
+                      "const": "PERCENT_50",
+                      "title": "50 %"
+                    },
+                    {
+                      "const": "PERCENT_75",
+                      "title": "75 %"
+                    },
+                    {
+                      "const": "PERCENT_100",
+                      "title": "100 %"
+                    }
+                  ]
+                },
+                "from": {
+                  "title": "Från och med",
+                  "type": "string",
+                  "format": "date"
+                },
+                "to": {
+                  "title": "Till och med",
+                  "type": "string",
+                  "format": "date"
+                },
+                "usesTimeCare": {
+                  "title": "Använder verksamheten TimeCare för planering av schema?",
+                  "type": "string",
+                  "oneOf": [
+                    {
+                      "const": "YES",
+                      "title": "Ja"
+                    },
+                    {
+                      "const": "NO",
+                      "title": "Nej"
+                    }
+                  ]
+                },
+                "hasOngoingSchedulePeriod": {
+                  "title": "Finns det en pågående schemaperiod?",
+                  "type": "string",
+                  "oneOf": [
+                    {
+                      "const": "YES",
+                      "title": "Ja"
+                    },
+                    {
+                      "const": "NO",
+                      "title": "Nej"
+                    }
+                  ]
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "extent": {
+                        "enum": ["PERCENT_25", "PERCENT_50", "PERCENT_75"]
+                      }
+                    },
+                    "required": ["extent"]
+                  },
+                  "then": {
+                    "required": ["usesTimeCare"]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "usesTimeCare": {
+                        "const": "YES"
+                      }
+                    },
+                    "required": ["usesTimeCare"]
+                  },
+                  "then": {
+                    "required": ["hasOngoingSchedulePeriod"]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "absenceType": {
+            "const": "NEW"
+          }
+        },
+        "required": ["absenceType"]
+      },
+      "then": {
+        "required": ["firstSickDay"],
+        "properties": {
+          "firstSickDay": {
+            "title": "Första sjukdag",
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "payType": {
+            "const": "HOURLY"
+          }
+        },
+        "required": ["payType"]
+      },
+      "then": {
+        "required": ["absenceExtent", "haveSickNote"],
+        "properties": {
+          "absenceExtent": {
+            "title": "Gäller det",
+            "type": "string",
+            "oneOf": [
+              {
+                "const": "FULL_DAY",
+                "title": "Frånvaro hela dagen"
+              },
+              {
+                "const": "PART_OF_DAY",
+                "title": "Frånvaro en del av dagen"
+              }
+            ]
+          },
+          "haveSickNote": {
+            "title": "Har du fått ett läkarintyg från medarbetaren?",
+            "type": "string",
+            "oneOf": [
+              {
+                "const": "YES",
+                "title": "Ja"
+              },
+              {
+                "const": "NO",
+                "title": "Nej"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "absenceExtent": {
+            "const": "FULL_DAY"
+          }
+        },
+        "required": ["absenceExtent"]
+      },
+      "then": {
+        "required": ["absenceFrom", "absenceTo"],
+        "properties": {
+          "absenceFrom": {
+            "title": "Första dagen med sjukfrånvaro",
+            "description": "Passet måste vara godkänt av dig som chef för att sjukfrånvaron ska kunna registreras.",
+            "type": "string",
+            "format": "date"
+          },
+          "absenceTo": {
+            "title": "Sista dagen med sjukfrånvaro",
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "absenceExtent": {
+            "const": "PART_OF_DAY"
+          }
+        },
+        "required": ["absenceExtent"]
+      },
+      "then": {
+        "required": ["absenceDate", "partOfDayType", "continuedSick"],
+        "properties": {
+          "absenceDate": {
+            "title": "Vilken dag gäller det?",
+            "description": "Passet måste vara godkänt av dig som chef för att sjukfrånvaron ska kunna registreras.",
+            "type": "string",
+            "format": "date"
+          },
+          "partOfDayType": {
+            "title": "Vad gäller för denna sjukperiod?",
+            "type": "string",
+            "oneOf": [
+              {
+                "const": "LEFT_DURING_SHIFT",
+                "title": "Medarbetaren kom till arbetet och gick hem på grund av sjukdom"
+              },
+              {
+                "const": "STARTED_LATER",
+                "title": "Medarbetaren började senare på grund av sjukdom"
+              }
+            ]
+          },
+          "continuedSick": {
+            "title": "Var medarbetaren fortsatt sjuk efter detta pass?",
+            "type": "string",
+            "oneOf": [
+              {
+                "const": "YES_FULL_TIME",
+                "title": "Ja, på heltid"
+              },
+              {
+                "const": "YES_PART_TIME",
+                "title": "Ja, på deltid"
+              },
+              {
+                "const": "NO",
+                "title": "Nej"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "partOfDayType": {
+            "const": "LEFT_DURING_SHIFT"
+          }
+        },
+        "required": ["partOfDayType"]
+      },
+      "then": {
+        "required": ["leftAt"],
+        "properties": {
+          "leftAt": {
+            "title": "Vilken tid gick medarbetaren hem?",
+            "type": "string",
+            "format": "time"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "partOfDayType": {
+            "const": "STARTED_LATER"
+          }
+        },
+        "required": ["partOfDayType"]
+      },
+      "then": {
+        "required": ["startedAt"],
+        "properties": {
+          "startedAt": {
+            "title": "Vilken tid började medarbetaren arbeta?",
+            "type": "string",
+            "format": "time"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "continuedSick": {
+            "const": "YES_FULL_TIME"
+          }
+        },
+        "required": ["continuedSick"]
+      },
+      "then": {
+        "required": ["continuedFrom", "continuedTo"],
+        "properties": {
+          "continuedFrom": {
+            "title": "Sjukfrånvaron fortsatte från och med",
+            "type": "string",
+            "format": "date"
+          },
+          "continuedTo": {
+            "title": "Sjukfrånvaron fortsatte till och med",
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "continuedSick": {
+            "const": "YES_PART_TIME"
+          }
+        },
+        "required": ["continuedSick"]
+      },
+      "then": {
+        "required": ["continuedAbsences"],
+        "properties": {
+          "continuedAbsences": {
+            "title": "När var medarbetaren frånvarande?",
+            "description": "En rad per dag.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["date", "from", "to"],
+              "properties": {
+                "date": {
+                  "title": "Datum",
+                  "type": "string",
+                  "format": "date"
+                },
+                "from": {
+                  "title": "Från",
+                  "type": "string",
+                  "format": "time"
+                },
+                "to": {
+                  "title": "Till",
+                  "type": "string",
+                  "format": "time"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "x-form": {
+    "titleTemplate": "Sjukfrånvaro, {employee.name}",
+    "priority": "MEDIUM",
+    "roles": [
+      {
+        "role": "MANAGER",
+        "from": "submitter"
+      },
+      {
+        "role": "EMPLOYEE",
+        "from": "employee"
+      }
+    ]
+  },
+  "x-lookups": [
+    {
+      "field": "employee",
+      "source": "MANAGED_EMPLOYEES",
+      "description": "Medarbetare som den inloggade chefen ansvarar för, sökta på namn eller personnummer."
+    },
+    {
+      "field": "employment",
+      "source": "EMPLOYMENTS",
+      "dependsOn": "employee",
+      "description": "Den valda medarbetarens anställningar, med companyId."
+    },
+    {
+      "field": "payType",
+      "source": "EMPLOYMENT_PAY_TYPE",
+      "dependsOn": "employment",
+      "askWhenMissing": true,
+      "description": "Räknas ut från anställningen: formOfEmploymentId T ger HOURLY och 1 ger MONTHLY, enligt testmiljön och i väntan på LoP:s bekräftelse. Saknas koderna frågar formuläret."
+    }
+  ],
+  "x-notices": [
+    {
+      "when": {
+        "properties": {
+          "haveSickNote": {
+            "const": "NO"
+          }
+        },
+        "required": ["haveSickNote"]
+      },
+      "text": "Kom ihåg att även en timavlönad medarbetare behöver lämna läkarintyg från och med den 8:e sjukdagen."
+    },
+    {
+      "when": {
+        "properties": {
+          "sickNotePeriods": {
+            "contains": {
+              "properties": {
+                "hasOngoingSchedulePeriod": {
+                  "const": "NO"
+                }
+              },
+              "required": ["hasOngoingSchedulePeriod"]
+            }
+          }
+        },
+        "required": ["sickNotePeriods"]
+      },
+      "text": "Planera medarbetaren på den nya tjänstgöringsgraden och för över schemat via TimeCare."
+    }
+  ],
+  "x-attachments": [
+    {
+      "key": "SICK_NOTE",
+      "label": "Läkarintyg",
+      "requiredWhen": {
+        "properties": {
+          "haveSickNote": {
+            "const": "YES"
+          }
+        },
+        "required": ["haveSickNote"]
+      }
+    },
+    {
+      "key": "PART_TIME_SCHEDULE",
+      "label": "Schema för deltidsarbete",
+      "description": "Behövs när verksamheten inte planerar schemat i TimeCare.",
+      "requiredWhen": {
+        "properties": {
+          "sickNotePeriods": {
+            "contains": {
+              "properties": {
+                "usesTimeCare": {
+                  "const": "NO"
+                }
+              },
+              "required": ["usesTimeCare"]
+            }
+          }
+        },
+        "required": ["sickNotePeriods"]
+      }
+    },
+    {
+      "key": "NEXT_PERIOD_SCHEDULE",
+      "label": "Schema till nästa schemaperiod",
+      "description": "Behövs när det finns en pågående schemaperiod.",
+      "requiredWhen": {
+        "properties": {
+          "sickNotePeriods": {
+            "contains": {
+              "properties": {
+                "hasOngoingSchedulePeriod": {
+                  "const": "YES"
+                }
+              },
+              "required": ["hasOngoingSchedulePeriod"]
+            }
+          }
+        },
+        "required": ["sickNotePeriods"]
+      }
+    }
+  ]
+}
