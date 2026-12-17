@@ -9,10 +9,10 @@
   "array": {
     "add": "Lägg till",
     "row": "Rad {{position}}",
-    "remove": "Ta bort rad {{position}}",
-    "copy": "Kopiera rad {{position}}",
-    "move_up": "Flytta rad {{position}} uppåt",
-    "move_down": "Flytta rad {{position}} nedåt"
+    "remove": "Ta bort {{row}}",
+    "copy": "Kopiera {{row}}",
+    "move_up": "Flytta {{row}} uppåt",
+    "move_down": "Flytta {{row}} nedåt"
   },
   "page": {
     "cancel": "Avbryt",

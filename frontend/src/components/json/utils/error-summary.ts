@@ -1,6 +1,8 @@
 import type { RJSFSchema, RJSFValidationError } from '@rjsf/utils';
 import type { TFunction } from 'i18next';
 
+import { itemTitleOf, rowTitle, uiSchemaBelow } from './row-title';
+
 /** One line in the error summary: which field, what is wrong, and where to go to fix it. */
 export interface FormFieldError {
   /** The RJSF id of the field, e.g. `root_sickNotePeriods_0_usesTimeCare`. */
@@ -56,8 +58,9 @@ function pageOrderOf(uiSchema: Record<string, unknown>): string[] {
 
 /**
  * Turns the form engine's validation errors into summary lines. The label is the field's title,
- * prefixed with the row for fields in a table ("Rad 1, Från och med"). One line per field, in the
- * order the questions appear on the page (`ui:order`), not the order the validator found them.
+ * prefixed with the row for fields in a table: "Rad 1, Från och med", or "Period 1, Från och med"
+ * when the table's ui schema has an `itemTitle`. One line per field, in the order the questions
+ * appear on the page (`ui:order`), not the order the validator found them.
  */
 export function errorSummaryOf(
   errors: RJSFValidationError[],
@@ -83,12 +86,16 @@ export function errorSummaryOf(
 
     const labelParts: string[] = [];
     let current: RJSFSchema | undefined = schema;
+    let currentUi: unknown = uiSchema;
     for (const segment of path) {
       if (/^\d+$/.test(segment)) {
-        labelParts.push(t('forms:array.row', { position: Number(segment) + 1 }));
+        const position = Number(segment) + 1;
+        labelParts.push(rowTitle(itemTitleOf(currentUi), position, t('forms:array.row', { position })));
         current = isSchema(current?.items) ? current.items : undefined;
+        currentUi = uiSchemaBelow(currentUi, 'items');
       } else {
         current = current ? propertySchemaOf(current, segment) : undefined;
+        currentUi = uiSchemaBelow(currentUi, segment);
       }
     }
     labelParts.push(typeof current?.title === 'string' ? current.title : (path.at(-1) ?? ''));
