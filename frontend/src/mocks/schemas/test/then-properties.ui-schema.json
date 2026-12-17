@@ -1,0 +1,120 @@
+{
+  "employee": {
+    "name": {
+      "ui:widget": "text"
+    },
+    "personalNumber": {
+      "ui:widget": "text",
+      "ui:placeholder": "ÅÅÅÅMMDD-XXXX"
+    },
+    "title": {
+      "ui:widget": "text"
+    },
+    "organization": {
+      "ui:widget": "text"
+    }
+  },
+  "employment": {
+    "employmentId": {
+      "ui:widget": "text"
+    },
+    "companyId": {
+      "ui:widget": "text"
+    },
+    "title": {
+      "ui:widget": "text"
+    },
+    "workplace": {
+      "ui:widget": "text"
+    },
+    "administrativeUnit": {
+      "ui:widget": "text"
+    }
+  },
+  "payType": {
+    "ui:widget": "radio"
+  },
+  "absenceType": {
+    "ui:widget": "radio"
+  },
+  "firstSickDay": {
+    "ui:widget": "date"
+  },
+  "sickNotePeriods": {
+    "ui:options": {
+      "addable": true,
+      "orderable": false,
+      "addButtonLabel": "Lägg till period"
+    },
+    "items": {
+      "extent": {
+        "ui:widget": "select"
+      },
+      "from": {
+        "ui:widget": "date"
+      },
+      "to": {
+        "ui:widget": "date"
+      },
+      "usesTimeCare": {
+        "ui:widget": "radio",
+        "ui:description": "Besvaras när omfattningen är under 100 %."
+      },
+      "hasOngoingSchedulePeriod": {
+        "ui:widget": "radio",
+        "ui:description": "Besvaras när verksamheten använder TimeCare."
+      }
+    }
+  },
+  "absenceExtent": {
+    "ui:widget": "radio"
+  },
+  "absenceFrom": {
+    "ui:widget": "date"
+  },
+  "absenceTo": {
+    "ui:widget": "date"
+  },
+  "absenceDate": {
+    "ui:widget": "date"
+  },
+  "partOfDayType": {
+    "ui:widget": "radio"
+  },
+  "leftAt": {
+    "ui:widget": "time"
+  },
+  "startedAt": {
+    "ui:widget": "time"
+  },
+  "continuedSick": {
+    "ui:widget": "radio"
+  },
+  "continuedFrom": {
+    "ui:widget": "date"
+  },
+  "continuedTo": {
+    "ui:widget": "date"
+  },
+  "continuedAbsences": {
+    "ui:options": {
+      "addable": true,
+      "orderable": false,
+      "addButtonLabel": "Lägg till dag"
+    },
+    "items": {
+      "date": {
+        "ui:widget": "date"
+      },
+      "from": {
+        "ui:widget": "time"
+      },
+      "to": {
+        "ui:widget": "time"
+      }
+    }
+  },
+  "haveSickNote": {
+    "ui:widget": "radio"
+  }
+}

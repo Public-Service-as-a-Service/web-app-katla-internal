@@ -1,0 +1,656 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ansökan om tillstånd för försäljning av tobak",
+  "type": "object",
+  "properties": {
+    "isAuthorizedSignatory": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "YES",
+          "title": "Ja"
+        },
+        {
+          "const": "NO",
+          "title": "Nej"
+        }
+      ],
+      "title": "Är du firmatecknare?"
+    },
+    "invoiceAddressSameAsCompany": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "YES",
+          "title": "Ja"
+        },
+        {
+          "const": "NO",
+          "title": "Nej"
+        }
+      ],
+      "title": "Är fakturaadressen samma som företagets adress?",
+      "description": "Kommunen kan komma att ta ut en avgift. Om du vill att fakturan ska gå till den adress som företaget är registrerad på anger du \"Ja\" i fältet nedan. Om du vill att fakturan ska gå till en annan adress anger du \"Nej\" och fyller sedan i den. Du har även möjlighet att ange en fakturareferens."
+    },
+    "invoiceRecipient": {
+      "type": "object",
+      "properties": {
+        "careOf": {
+          "type": "string",
+          "title": "c/o"
+        },
+        "street": {
+          "type": "string",
+          "title": "Utdelningsadress"
+        },
+        "postalCode": {
+          "type": "string",
+          "title": "Postnummer",
+          "pattern": "^\\d{3}\\s?\\d{2}$"
+        },
+        "city": {
+          "type": "string",
+          "title": "Postort"
+        }
+      },
+      "required": ["street", "postalCode", "city"],
+      "title": "Fakturamottagare"
+    },
+    "invoiceReference": {
+      "type": "string",
+      "title": "Fakturareferens",
+      "description": "Ange här om du vill att fakturan ska ha någon specifik märkning, exempelvis ett namn eller nummer."
+    },
+    "businessDescriptionChoice": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "DESCRIBE",
+          "title": "Jag vill skriva verksamhetsbeskrivningen i formuläret"
+        },
+        {
+          "const": "UPLOAD",
+          "title": "Jag vill bifoga verksamhetsbeskrivningen som fil"
+        }
+      ],
+      "title": "Verksamhetsbeskrivning",
+      "description": "Du måste lämna en detaljerad beskrivning av företagets verksamhet.\n\nHur vill du lämna verksamhetsbeskrivningen?"
+    },
+    "businessDescription": {
+      "type": "string",
+      "title": "Verksamhetsbeskrivning"
+    },
+    "salesPeriod": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "INDEFINITE",
+          "title": "Tillsvidare"
+        },
+        {
+          "const": "TEMPORARY",
+          "title": "Tidsbegränsad försäljning"
+        }
+      ],
+      "title": "Tidsperiod för försäljningen"
+    },
+    "salesStartDate": {
+      "type": "string",
+      "format": "date",
+      "title": "Startdatum försäljning"
+    },
+    "salesPeriodDates": {
+      "type": "object",
+      "properties": {
+        "fromDate": {
+          "type": "string",
+          "format": "date",
+          "title": "Från och med"
+        },
+        "toDate": {
+          "type": "string",
+          "format": "date",
+          "title": "Till och med"
+        }
+      },
+      "required": ["fromDate", "toDate"],
+      "title": "Period för tidsbegränsad försäljning"
+    },
+    "pointOfSaleName": {
+      "type": "string",
+      "title": "Försäljningsställets namn"
+    },
+    "pointOfSaleAddressSameAsCompany": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "YES",
+          "title": "Ja"
+        },
+        {
+          "const": "NO",
+          "title": "Nej"
+        }
+      ],
+      "title": "Är försäljningsställets besöksadress samma som företagets adress?"
+    },
+    "pointOfSaleAddress": {
+      "type": "object",
+      "properties": {
+        "street": {
+          "type": "string",
+          "title": "Gatuadress"
+        },
+        "postalCode": {
+          "type": "string",
+          "title": "Postnummer",
+          "pattern": "^\\d{3}\\s?\\d{2}$"
+        },
+        "city": {
+          "type": "string",
+          "title": "Postort"
+        }
+      },
+      "required": ["street", "postalCode", "city"],
+      "title": "Besöksadress"
+    },
+    "pointOfSaleContact": {
+      "type": "object",
+      "properties": {
+        "phoneNumber": {
+          "type": "string",
+          "title": "Telefonnummer"
+        },
+        "emailAddress": {
+          "type": "string",
+          "title": "E-postadress",
+          "format": "email"
+        }
+      },
+      "required": ["phoneNumber"],
+      "title": "Kontaktuppgifter till försäljningsstället"
+    },
+    "includesDistanceSelling": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "YES",
+          "title": "Ja"
+        },
+        {
+          "const": "NO",
+          "title": "Nej"
+        }
+      ],
+      "title": "Jag kommer också bedriva distansförsäljning",
+      "description": "Distansförsäljning är försäljning av varor via postorder, telefon eller internet där leverantören ansvarar för leveransen av varorna."
+    },
+    "distanceSellingWebsite": {
+      "type": "string",
+      "title": "Hemsida"
+    },
+    "includesParticularlyDangerousProducts": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "YES",
+          "title": "Ja"
+        },
+        {
+          "const": "NO",
+          "title": "Nej"
+        }
+      ],
+      "title": "Registreringen omfattar försäljning av särskilt farliga kemiska produkter, e-cigaretter och e-vätskor (dödskallemärkta)."
+    },
+    "financing": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "oneOf": [
+          {
+            "const": "OWN_FUNDS",
+            "title": "Egna medel"
+          },
+          {
+            "const": "BANK_LOAN",
+            "title": "Banklån"
+          },
+          {
+            "const": "PRIVATE_LOAN",
+            "title": "Privatlån"
+          },
+          {
+            "const": "OTHER_FINANCING",
+            "title": "Annan finansiering (exempelvis Almilån, Bryggerilån eller Revers)"
+          }
+        ]
+      },
+      "title": "Finansiering",
+      "description": "För att så långt det är möjligt säkerställa att restaurangbranschens präglas av sund konkurrens på lika villkor prövas finansieringen av verksamheten när du ansöker om serveringstillstånd. Du måste därför visa hur köpet och investeringar i verksamheten är finansierade samt hur första årets drift av verksamheten är finansierad. Verksamheten kan till exempel vara finansierad med banklån eller privatlån (lån från privatpersoner) och egna sparade medel. Du visar hur verksamheten är finansierad genom att bifoga lånehandlingar från långivaren eller genom kontoutdrag som visar att du sparat ihop till de pengar som du finansierar verksamheten med."
+    },
+    "ownFunds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "bank": {
+            "type": "string",
+            "title": "Bank"
+          },
+          "accountNumber": {
+            "type": "string",
+            "title": "Kontonummer"
+          },
+          "amountSek": {
+            "type": "string",
+            "title": "Belopp (kronor)"
+          }
+        },
+        "required": ["bank", "accountNumber", "amountSek"]
+      },
+      "title": "Egna medel"
+    },
+    "bankLoans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lender": {
+            "type": "string",
+            "title": "Långivare"
+          },
+          "amountSek": {
+            "type": "string",
+            "title": "Belopp (kronor)"
+          }
+        },
+        "required": ["lender", "amountSek"]
+      },
+      "title": "Banklån"
+    },
+    "privateLoans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lender": {
+            "type": "string",
+            "title": "Långivare"
+          },
+          "amountSek": {
+            "type": "string",
+            "title": "Belopp (kronor)"
+          }
+        },
+        "required": ["lender", "amountSek"]
+      },
+      "title": "Privatlån"
+    },
+    "otherFinancing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "loanType": {
+            "type": "string",
+            "title": "Lånetyp"
+          },
+          "lender": {
+            "type": "string",
+            "title": "Långivare"
+          },
+          "amountSek": {
+            "type": "string",
+            "title": "Belopp (kronor)"
+          }
+        },
+        "required": ["loanType", "lender", "amountSek"]
+      },
+      "title": "Annan finansiering"
+    },
+    "financingNotes": {
+      "type": "string",
+      "title": "Övriga upplysningar angående finansieringen"
+    },
+    "hasSupplierAgreement": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "YES",
+          "title": "Ja"
+        },
+        {
+          "const": "NO",
+          "title": "Nej"
+        }
+      ],
+      "title": "Finns avtal med tillverkare, partihandlare eller importör"
+    }
+  },
+  "required": [
+    "isAuthorizedSignatory",
+    "businessDescriptionChoice",
+    "invoiceAddressSameAsCompany",
+    "financing",
+    "pointOfSaleAddressSameAsCompany",
+    "salesPeriod",
+    "pointOfSaleName",
+    "includesDistanceSelling",
+    "hasSupplierAgreement",
+    "includesParticularlyDangerousProducts",
+    "pointOfSaleContact"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "invoiceAddressSameAsCompany": {
+            "const": "NO"
+          }
+        },
+        "required": ["invoiceAddressSameAsCompany"]
+      },
+      "then": {
+        "properties": {
+          "invoiceRecipient": true
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "businessDescriptionChoice": {
+            "const": "DESCRIBE"
+          }
+        },
+        "required": ["businessDescriptionChoice"]
+      },
+      "then": {
+        "required": ["businessDescription"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "salesPeriod": {
+            "const": "TEMPORARY"
+          }
+        },
+        "required": ["salesPeriod"]
+      },
+      "then": {
+        "required": ["salesPeriodDates"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "salesPeriod": {
+            "const": "INDEFINITE"
+          }
+        },
+        "required": ["salesPeriod"]
+      },
+      "then": {
+        "required": ["salesStartDate"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pointOfSaleAddressSameAsCompany": {
+            "const": "NO"
+          }
+        },
+        "required": ["pointOfSaleAddressSameAsCompany"]
+      },
+      "then": {
+        "required": ["pointOfSaleAddress"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "includesDistanceSelling": {
+            "const": "YES"
+          }
+        },
+        "required": ["includesDistanceSelling"]
+      },
+      "then": {
+        "required": ["distanceSellingWebsite"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "OWN_FUNDS"
+            }
+          }
+        },
+        "required": ["financing"]
+      },
+      "then": {
+        "required": ["ownFunds"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "BANK_LOAN"
+            }
+          }
+        },
+        "required": ["financing"]
+      },
+      "then": {
+        "required": ["bankLoans"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "PRIVATE_LOAN"
+            }
+          }
+        },
+        "required": ["financing"]
+      },
+      "then": {
+        "required": ["privateLoans"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "OTHER_FINANCING"
+            }
+          }
+        },
+        "required": ["financing"]
+      },
+      "then": {
+        "required": ["otherFinancing"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "enum": ["OWN_FUNDS", "BANK_LOAN", "PRIVATE_LOAN", "OTHER_FINANCING"]
+            }
+          }
+        },
+        "required": ["financing"]
+      },
+      "then": {
+        "properties": {
+          "financingNotes": true
+        }
+      }
+    }
+  ],
+  "x-attachments": [
+    {
+      "key": "POWER_OF_ATTORNEY",
+      "label": "Fullmakt",
+      "requiredWhen": {
+        "properties": {
+          "isAuthorizedSignatory": {
+            "const": "NO"
+          }
+        },
+        "required": ["isAuthorizedSignatory"]
+      }
+    },
+    {
+      "key": "CERTIFICATE_OF_REGISTRATION",
+      "label": "Registreringsbevis från Bolagsverket",
+      "description": "Har du inte något registreringsbevis tillgängligt så kan du hämta ett på verksamt.se."
+    },
+    {
+      "key": "OWNERSHIP_INFORMATION",
+      "label": "Uppgifter om ägarförhållanden",
+      "description": "Handlingar som styrker vilka fysiska personer som finns bakom organisationsnumret. Aktiebolag: dokumentation som visar aktiefördelningen, exempelvis en aktiebok. Handelsbolag och kommanditbolag: dokumentation som visar ägarfördelningen, exempelvis ett bolagsavtal. Förening eller stiftelse: stadgar eller protokoll från konstituerande möte som visar vilka som är firmatecknare. Koncern: information om ägarförhållanden för koncernbolaget utöver handlingen för bolagsformen."
+    },
+    {
+      "key": "TAX_AGENCY_EXTRACT",
+      "label": "Registerutdrag från Skatteverket",
+      "description": "Av registerutdraget framgår om du eller ditt företag är godkänt för F-skatt eller FA-skatt, är momsregistrerat och registrerat som arbetsgivare. Du hämtar ett registerutdrag på verksamt.se."
+    },
+    {
+      "key": "BUSINESS_DESCRIPTION",
+      "label": "Verksamhetsbeskrivning",
+      "requiredWhen": {
+        "properties": {
+          "businessDescriptionChoice": {
+            "const": "UPLOAD"
+          }
+        },
+        "required": ["businessDescriptionChoice"]
+      }
+    },
+    {
+      "key": "BANK_STATEMENT",
+      "label": "Kontoutdrag för egna medel",
+      "requiredWhen": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "OWN_FUNDS"
+            }
+          }
+        },
+        "required": ["financing"]
+      }
+    },
+    {
+      "key": "BANK_LOAN_CERTIFICATE",
+      "label": "Lånebevis för banklån",
+      "requiredWhen": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "BANK_LOAN"
+            }
+          }
+        },
+        "required": ["financing"]
+      }
+    },
+    {
+      "key": "PRIVATE_LOAN_CERTIFICATE",
+      "label": "Lånebevis för privatlån",
+      "requiredWhen": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "PRIVATE_LOAN"
+            }
+          }
+        },
+        "required": ["financing"]
+      }
+    },
+    {
+      "key": "OTHER_FINANCING_CERTIFICATE",
+      "label": "Lånebevis för annan finansiering",
+      "requiredWhen": {
+        "properties": {
+          "financing": {
+            "contains": {
+              "const": "OTHER_FINANCING"
+            }
+          }
+        },
+        "required": ["financing"]
+      }
+    },
+    {
+      "key": "COUNTY_BOARD_REGISTRATION",
+      "label": "Registrering från Länsstyrelsen",
+      "requiredWhen": {
+        "properties": {
+          "includesParticularlyDangerousProducts": {
+            "const": "YES"
+          }
+        },
+        "required": ["includesParticularlyDangerousProducts"]
+      }
+    },
+    {
+      "key": "SUPPLIER_AGREEMENT",
+      "label": "Avtal med tillverkare eller partihandlare",
+      "requiredWhen": {
+        "properties": {
+          "hasSupplierAgreement": {
+            "const": "YES"
+          }
+        },
+        "required": ["hasSupplierAgreement"]
+      }
+    },
+    {
+      "key": "PRODUCT_LIST",
+      "label": "Produktlista",
+      "description": "Produkterna som ska säljas är registrerade hos Folkhälsomyndigheten.",
+      "requiredWhen": {}
+    },
+    {
+      "key": "RIGHT_OF_DISPOSAL",
+      "label": "Hyresavtal eller markupplåtelse",
+      "description": "Underlag som visar att företaget har rätt att nyttja lokalen. Vid tillfälligt arrangemang även avtal med arrangören, till exempel sponsring.",
+      "requiredWhen": {}
+    },
+    {
+      "key": "SALES_SITE_PHOTO",
+      "label": "Bild på försäljningsplatsen",
+      "requiredWhen": {
+        "properties": {
+          "salesPeriod": {
+            "const": "TEMPORARY"
+          }
+        },
+        "required": ["salesPeriod"]
+      }
+    },
+    {
+      "key": "SELF_MONITORING_PROGRAM",
+      "label": "Egenkontrollprogram",
+      "description": "Lagen om tobak och liknande produkter och lagen om tobaksfria nikotinprodukter kräver att ett egenkontrollprogram bifogas anmälan. Folkhälsomyndigheten har en vägledning för näringsidkare.",
+      "requiredWhen": {}
+    }
+  ]
+}

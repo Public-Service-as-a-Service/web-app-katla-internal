@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Okänd widget",
+  "type": "object",
+  "required": ["note"],
+  "properties": {
+    "note": {
+      "type": "string",
+      "title": "Anteckning"
+    },
+    "when": {
+      "type": "string",
+      "format": "date",
+      "title": "Datum"
+    },
+    "choice": {
+      "type": "string",
+      "title": "Val",
+      "oneOf": [
+        {
+          "const": "A",
+          "title": "A"
+        },
+        {
+          "const": "B",
+          "title": "B"
+        }
+      ]
+    }
+  },
+  "x-unknown-extension": {
+    "anything": true
+  }
+}

@@ -1,0 +1,572 @@
+{
+  "ui:order": [
+    "isAuthorizedSignatory",
+    "invoiceAddressSameAsCompany",
+    "invoiceRecipient",
+    "invoiceReference",
+    "businessDescriptionChoice",
+    "businessDescription",
+    "knowledgeOfAlcoholAct",
+    "knowledgeTestPassedBy",
+    "otherLicensedBusiness",
+    "knowledgeTestRegistration",
+    "knowledgeTestParticipants",
+    "businessOrientationTypes",
+    "additionalScopes",
+    "businessOrientationDescription",
+    "servingAudience",
+    "publicServingPeriod",
+    "publicServingPeriodDates",
+    "publicServingHoursIndoor",
+    "publicServingHoursOutdoor",
+    "closedCompanyServingPeriod",
+    "closedCompanyServingPeriodDates",
+    "closedCompanyServingHoursIndoor",
+    "closedCompanyServingHoursOutdoor",
+    "beverages",
+    "financing",
+    "ownFunds",
+    "bankLoans",
+    "privateLoans",
+    "otherFinancing",
+    "financingNotes",
+    "premisesName",
+    "premisesAddressSameAsCompany",
+    "premisesAddress",
+    "premisesContact",
+    "premisesRightOfUseDocuments",
+    "hasCooperationAgreement",
+    "responsibleServingStaff",
+    "orderAndSobriety",
+    "seating",
+    "maxPersonsInPremises"
+  ],
+  "ui:sections": [
+    {
+      "id": "foretag",
+      "title": "Företag och fakturering",
+      "icon": "building-2",
+      "defaultOpen": true,
+      "fields": [
+        "isAuthorizedSignatory",
+        "invoiceAddressSameAsCompany",
+        "invoiceRecipient",
+        "invoiceReference",
+        "businessDescriptionChoice",
+        "businessDescription"
+      ]
+    },
+    {
+      "id": "ansokan",
+      "title": "Stadigvarande serveringstillstånd",
+      "icon": "file-text",
+      "defaultOpen": true,
+      "fields": [
+        "knowledgeOfAlcoholAct",
+        "knowledgeTestPassedBy",
+        "otherLicensedBusiness",
+        "knowledgeTestRegistration",
+        "knowledgeTestParticipants",
+        "businessOrientationTypes",
+        "additionalScopes",
+        "businessOrientationDescription",
+        "servingAudience",
+        "publicServingPeriod",
+        "publicServingPeriodDates",
+        "publicServingHoursIndoor",
+        "publicServingHoursOutdoor",
+        "closedCompanyServingPeriod",
+        "closedCompanyServingPeriodDates",
+        "closedCompanyServingHoursIndoor",
+        "closedCompanyServingHoursOutdoor",
+        "beverages",
+        "financing",
+        "ownFunds",
+        "bankLoans",
+        "privateLoans",
+        "otherFinancing",
+        "financingNotes",
+        "premisesName",
+        "premisesAddressSameAsCompany",
+        "premisesAddress",
+        "premisesContact",
+        "premisesRightOfUseDocuments",
+        "hasCooperationAgreement",
+        "responsibleServingStaff",
+        "orderAndSobriety",
+        "seating",
+        "maxPersonsInPremises"
+      ]
+    }
+  ],
+  "isAuthorizedSignatory": {
+    "ui:widget": "RadiobuttonWidget",
+    "ui:description": "<p>Om du svarar Nej behöver du bifoga en fullmakt som visar att du får företräda företaget. Du bifogar den under Bilagor längst ner i formuläret.</p>"
+  },
+  "invoiceAddressSameAsCompany": {
+    "ui:widget": "RadiobuttonWidget",
+    "ui:description": "<p>Kommunen kan komma att ta ut en avgift. Om du vill att fakturan ska gå till den adress som företaget är registrerad på anger du \"Ja\" i fältet nedan. Om du vill att fakturan ska gå till en annan adress anger du \"Nej\" och fyller sedan i den. Du har även möjlighet att ange en fakturareferens.</p>"
+  },
+  "invoiceRecipient": {
+    "ui:order": ["careOf", "street", "postalCode", "city"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "careOf": {
+      "ui:widget": "TextWidget"
+    },
+    "street": {
+      "ui:widget": "TextWidget"
+    },
+    "postalCode": {
+      "ui:widget": "TextWidget"
+    },
+    "city": {
+      "ui:widget": "TextWidget"
+    },
+    "ui:rows": [
+      {
+        "fields": ["postalCode", "city"],
+        "gap": "gap-24"
+      }
+    ]
+  },
+  "invoiceReference": {
+    "ui:widget": "TexteditorWidget",
+    "ui:options": {
+      "className": "w-full min-h-[14rem]"
+    },
+    "ui:description": "<p>Ange här om du vill att fakturan ska ha någon specifik märkning, exempelvis ett namn eller nummer.</p>"
+  },
+  "businessDescriptionChoice": {
+    "ui:widget": "RadiobuttonWidget",
+    "ui:description": "<p>Du måste lämna en detaljerad beskrivning av företagets verksamhet.</p>\n\n<p>Om du väljer att bifoga en fil bifogar du den under Bilagor längst ner i formuläret.</p>\n\n<p><strong>Hur vill du lämna verksamhetsbeskrivningen?</strong></p>"
+  },
+  "businessDescription": {
+    "ui:widget": "TexteditorWidget",
+    "ui:options": {
+      "className": "w-full min-h-[24rem]"
+    }
+  },
+  "knowledgeOfAlcoholAct": {
+    "ui:widget": "RadiobuttonWidget",
+    "ui:description": "<p>För att få ett serveringstillstånd behöver du eller annan person som är ansvarig i företaget ha kunskap om ansvarsfull alkoholservering och alkohollagen. Denna kunskap kan du visa på flera sätt.</p>"
+  },
+  "knowledgeTestPassedBy": {
+    "ui:order": ["personalIdentityNumber"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "personalIdentityNumber": {
+      "ui:widget": "TextWidget",
+      "ui:options": {
+        "hideLabel": true
+      }
+    },
+    "ui:description": "<p>Ange personnummer på den person i företaget som har genomfört och fått godkänt på Folkhälsomyndighetens kunskapsprov under de senaste 5 åren.</p>"
+  },
+  "otherLicensedBusiness": {
+    "ui:order": ["organizationNumber"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "organizationNumber": {
+      "ui:widget": "TextWidget",
+      "ui:options": {
+        "hideLabel": true
+      }
+    },
+    "ui:description": "<p>Vilket företag med gällande serveringstillstånd driver du eller annan person som är ansvarig i företaget idag?<br />\nOm du eller annan företrädare för organisationen har ett serveringstillstånd idag som minst motsvarar den aktuella ansökan, och det inte finns skäl att ifrågasätta kunskaperna, kan det vara så att kunskaperna inte behöver styrkas med ett kunskapsprov.</p>"
+  },
+  "knowledgeTestRegistration": {
+    "ui:widget": "RadiobuttonWidget",
+    "ui:description": "<p>Om ditt ärende gäller en ansökan om stadigvarande serveringstillstånd så kan inte tillståndet beviljas innan minst en av de personer som du uppger här har genomfört och fått godkänt på kunskapsprovet.</p>"
+  },
+  "knowledgeTestParticipants": {
+    "ui:options": {
+      "addable": true,
+      "orderable": false,
+      "addButtonLabel": "Lägg till"
+    },
+    "items": {
+      "ui:order": ["firstName", "lastName", "personalIdentityNumber", "phoneNumber", "emailAddress"],
+      "firstName": {
+        "ui:widget": "TextWidget"
+      },
+      "lastName": {
+        "ui:widget": "TextWidget"
+      },
+      "personalIdentityNumber": {
+        "ui:widget": "TextWidget"
+      },
+      "phoneNumber": {
+        "ui:widget": "TextWidget"
+      },
+      "emailAddress": {
+        "ui:widget": "TextWidget"
+      }
+    }
+  },
+  "businessOrientationTypes": {
+    "ui:widget": "checkboxes",
+    "ui:options": {
+      "multiple": true,
+      "className": "w-full max-w-[48rem]"
+    },
+    "ui:description": "<p>Här ska du ange vilken inriktning du har med din verksamhet. Du ska också förtydliga din inriktning genom att skriva in ytterligare information om verksamheten nedan. Det är ett underlag för kommunens bedömning av din tillståndsansökan. När det gäller den alkoholpolitiska prövningen kontaktar kommunen även andra instanser för deras synpunkter på verksamheten.</p>"
+  },
+  "additionalScopes": {
+    "ui:widget": "checkboxes",
+    "ui:options": {
+      "multiple": true,
+      "className": "w-full max-w-[48rem]"
+    }
+  },
+  "businessOrientationDescription": {
+    "ui:widget": "TexteditorWidget",
+    "ui:options": {
+      "className": "w-full min-h-[14rem]"
+    },
+    "ui:description": "<p>Här ska du med egna ord förtydliga inriktningen på din verksamhet.<br />\nExempel på information som är viktig att ange är typ av restaurang, vilka öppettider som gäller, eventuella åldersgränser eller särskild \"profil\" på verksamheten (sportbar, live-musik etc). Ange även verksamhetens primära målgrupp.</p>"
+  },
+  "servingAudience": {
+    "ui:widget": "RadiobuttonWidget"
+  },
+  "publicServingPeriod": {
+    "ui:widget": "RadiobuttonWidget"
+  },
+  "publicServingPeriodDates": {
+    "ui:order": ["fromDate", "toDate"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "fromDate": {
+      "ui:widget": "DateWidget"
+    },
+    "toDate": {
+      "ui:widget": "DateWidget"
+    },
+    "ui:rows": [
+      {
+        "fields": ["fromDate", "toDate"],
+        "gap": "gap-24"
+      }
+    ]
+  },
+  "publicServingHoursIndoor": {
+    "ui:order": ["from", "to"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "from": {
+      "ui:widget": "TimeWidget",
+      "ui:options": {
+        "step": 900
+      }
+    },
+    "to": {
+      "ui:widget": "TimeWidget",
+      "ui:options": {
+        "step": 900
+      }
+    },
+    "ui:rows": [
+      {
+        "fields": ["from", "to"],
+        "gap": "gap-24"
+      }
+    ]
+  },
+  "publicServingHoursOutdoor": {
+    "ui:order": ["from", "to"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "from": {
+      "ui:widget": "TimeWidget",
+      "ui:options": {
+        "step": 900
+      }
+    },
+    "to": {
+      "ui:widget": "TimeWidget",
+      "ui:options": {
+        "step": 900
+      }
+    },
+    "ui:rows": [
+      {
+        "fields": ["from", "to"],
+        "gap": "gap-24"
+      }
+    ]
+  },
+  "closedCompanyServingPeriod": {
+    "ui:widget": "RadiobuttonWidget"
+  },
+  "closedCompanyServingPeriodDates": {
+    "ui:order": ["fromDate", "toDate"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "fromDate": {
+      "ui:widget": "DateWidget"
+    },
+    "toDate": {
+      "ui:widget": "DateWidget"
+    },
+    "ui:rows": [
+      {
+        "fields": ["fromDate", "toDate"],
+        "gap": "gap-24"
+      }
+    ]
+  },
+  "closedCompanyServingHoursIndoor": {
+    "ui:order": ["from", "to"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "from": {
+      "ui:widget": "TimeWidget",
+      "ui:options": {
+        "step": 900
+      }
+    },
+    "to": {
+      "ui:widget": "TimeWidget",
+      "ui:options": {
+        "step": 900
+      }
+    },
+    "ui:rows": [
+      {
+        "fields": ["from", "to"],
+        "gap": "gap-24"
+      }
+    ]
+  },
+  "closedCompanyServingHoursOutdoor": {
+    "ui:order": ["from", "to"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "from": {
+      "ui:widget": "TimeWidget",
+      "ui:options": {
+        "step": 900
+      }
+    },
+    "to": {
+      "ui:widget": "TimeWidget",
+      "ui:options": {
+        "step": 900
+      }
+    },
+    "ui:rows": [
+      {
+        "fields": ["from", "to"],
+        "gap": "gap-24"
+      }
+    ]
+  },
+  "beverages": {
+    "ui:widget": "checkboxes",
+    "ui:options": {
+      "multiple": true,
+      "className": "w-full max-w-[48rem]"
+    }
+  },
+  "financing": {
+    "ui:widget": "checkboxes",
+    "ui:options": {
+      "multiple": true,
+      "className": "w-full max-w-[48rem]"
+    },
+    "ui:description": "<p>För att så långt det är möjligt säkerställa att restaurangbranschens präglas av sund konkurrens på lika villkor prövas finansieringen av verksamheten när du ansöker om serveringstillstånd. Du måste därför visa hur köpet och investeringar i verksamheten är finansierade samt hur första årets drift av verksamheten är finansierad. Verksamheten kan till exempel vara finansierad med banklån eller privatlån (lån från privatpersoner) och egna sparade medel. Du visar hur verksamheten är finansierad genom att bifoga lånehandlingar från långivaren eller genom kontoutdrag som visar att du sparat ihop till de pengar som du finansierar verksamheten med.</p>"
+  },
+  "ownFunds": {
+    "ui:options": {
+      "addable": true,
+      "orderable": false,
+      "addButtonLabel": "Lägg till"
+    },
+    "items": {
+      "ui:order": ["bank", "accountNumber", "amountSek"],
+      "bank": {
+        "ui:widget": "TextWidget"
+      },
+      "accountNumber": {
+        "ui:widget": "TextWidget"
+      },
+      "amountSek": {
+        "ui:widget": "TextWidget"
+      }
+    }
+  },
+  "bankLoans": {
+    "ui:options": {
+      "addable": true,
+      "orderable": false,
+      "addButtonLabel": "Lägg till"
+    },
+    "items": {
+      "ui:order": ["lender", "amountSek"],
+      "lender": {
+        "ui:widget": "TextWidget"
+      },
+      "amountSek": {
+        "ui:widget": "TextWidget"
+      }
+    }
+  },
+  "privateLoans": {
+    "ui:options": {
+      "addable": true,
+      "orderable": false,
+      "addButtonLabel": "Lägg till"
+    },
+    "items": {
+      "ui:order": ["lender", "amountSek"],
+      "lender": {
+        "ui:widget": "TextWidget"
+      },
+      "amountSek": {
+        "ui:widget": "TextWidget"
+      }
+    }
+  },
+  "otherFinancing": {
+    "ui:options": {
+      "addable": true,
+      "orderable": false,
+      "addButtonLabel": "Lägg till"
+    },
+    "items": {
+      "ui:order": ["loanType", "lender", "amountSek"],
+      "loanType": {
+        "ui:widget": "TextWidget"
+      },
+      "lender": {
+        "ui:widget": "TextWidget"
+      },
+      "amountSek": {
+        "ui:widget": "TextWidget"
+      }
+    }
+  },
+  "financingNotes": {
+    "ui:widget": "TexteditorWidget",
+    "ui:options": {
+      "className": "w-full min-h-[14rem]"
+    }
+  },
+  "premisesName": {
+    "ui:widget": "TextWidget"
+  },
+  "premisesAddressSameAsCompany": {
+    "ui:widget": "RadiobuttonWidget"
+  },
+  "premisesAddress": {
+    "ui:order": ["street", "postalCode", "city"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "street": {
+      "ui:widget": "TextWidget"
+    },
+    "postalCode": {
+      "ui:widget": "TextWidget"
+    },
+    "city": {
+      "ui:widget": "TextWidget"
+    },
+    "ui:rows": [
+      {
+        "fields": ["postalCode", "city"],
+        "gap": "gap-24"
+      }
+    ]
+  },
+  "premisesContact": {
+    "ui:order": ["phoneNumber", "emailAddress", "website"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "phoneNumber": {
+      "ui:widget": "TextWidget"
+    },
+    "emailAddress": {
+      "ui:widget": "TextWidget"
+    },
+    "website": {
+      "ui:widget": "TextWidget"
+    }
+  },
+  "responsibleServingStaff": {
+    "ui:options": {
+      "addable": true,
+      "orderable": false,
+      "addButtonLabel": "Lägg till"
+    },
+    "items": {
+      "ui:order": ["firstName", "lastName", "dateOfBirth", "fromDate"],
+      "firstName": {
+        "ui:widget": "TextWidget"
+      },
+      "lastName": {
+        "ui:widget": "TextWidget"
+      },
+      "dateOfBirth": {
+        "ui:widget": "DateWidget"
+      },
+      "fromDate": {
+        "ui:widget": "DateWidget"
+      }
+    },
+    "ui:description": "<p>Under öppettider måste det alltid finnas en serveringsansvarig person på plats i verksamheten. Om inte någon av företagets företrädare är på plats måste en annan utsedd och anmäld serveringsansvarig vara på plats. Nedan anger du namn och födelsedatum till den person eller de personer som är ansvariga för servering av alkohol. En person som är serveringsansvarig måste vara <u>minst 20 år</u>.<br />\nHar du inte anställt personal ännu kan du fylla i serveringsansvarig personal vid ett senare tillfälle.</p>"
+  },
+  "seating": {
+    "ui:order": ["seatsIndoor", "seatsOutdoor"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "seatsIndoor": {
+      "ui:widget": "TextWidget"
+    },
+    "seatsOutdoor": {
+      "ui:widget": "TextWidget"
+    },
+    "ui:rows": [
+      {
+        "fields": ["seatsIndoor", "seatsOutdoor"],
+        "gap": "gap-24"
+      }
+    ]
+  },
+  "maxPersonsInPremises": {
+    "ui:order": ["maxPersons"],
+    "ui:options": {
+      "showObjectFieldset": true
+    },
+    "maxPersons": {
+      "ui:widget": "TextWidget"
+    }
+  },
+  "premisesRightOfUseDocuments": {
+    "ui:widget": "checkboxes",
+    "ui:options": {
+      "multiple": true,
+      "className": "w-full max-w-[48rem]"
+    }
+  },
+  "hasCooperationAgreement": {
+    "ui:widget": "RadiobuttonWidget"
+  },
+  "orderAndSobriety": {
+    "ui:widget": "TexteditorWidget",
+    "ui:options": {
+      "className": "w-full min-h-[14rem]"
+    }
+  }
+}
