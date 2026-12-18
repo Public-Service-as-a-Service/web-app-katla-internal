@@ -19,13 +19,15 @@
  *   after a valid one)
  * - A list's description is drawn under its title by ArrayFieldTemplate, through the shared
  *   FieldDescription (in external FieldTemplate draws it, so it lands above the title)
+ * - Table rows are titled from `ui:options.itemTitle` ("Period 1"), so ArrayFieldTemplate draws
+ *   its rows itself instead of through the ArrayFieldItemTemplate in the registry
  * - Fields defined only in if/then branches are found too, so their conditions also work in tables
  * - An unknown `ui:widget` name falls back to the default widget instead of crashing the form
  * Compare with the source using this list before pulling in new changes from it.
  */
 
 'use client';
-import { ArrayFieldItemTemplate, ArrayFieldTemplate } from '@components/json/fields/array-field-template.component';
+import { ArrayFieldTemplate } from '@components/json/fields/array-field-template.component';
 import { FieldTemplate } from '@components/json/fields/field-template.component';
 import { ObjectFieldTemplate } from '@components/json/fields/object-field-template.component';
 import { SubmitButtonFieldTemplate } from '@components/json/fields/submit-button-field-template.component';
@@ -213,8 +215,8 @@ export default function SchemaForm({
       validator={validator}
       widgets={jsonWidgets}
       templates={{
+        // ArrayFieldTemplate draws its rows with its own ArrayFieldItemTemplate, to pass on the itemTitle
         ArrayFieldTemplate,
-        ArrayFieldItemTemplate,
         FieldTemplate,
         ObjectFieldTemplate,
         ButtonTemplates: {

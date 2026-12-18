@@ -58,6 +58,13 @@ describe('errorSummaryOf', () => {
     ]);
   });
 
+  it("names the row by the table's itemTitle", () => {
+    const uiSchema = { periods: { 'ui:options': { itemTitle: 'Period' } } };
+    expect(errorSummaryOf([error('required', '.periods.1.from')], schema, t, uiSchema)).toEqual([
+      { fieldId: 'root_periods_1_from', label: 'Period 2, Från', message: 'forms:summary.required_time' },
+    ]);
+  });
+
   it('keeps the message of other errors, and lists each field once', () => {
     expect(
       errorSummaryOf([error('pattern', '.name', 'Fel format'), error('minLength', '.name', 'För kort')], schema, t)

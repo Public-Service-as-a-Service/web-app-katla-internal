@@ -26,6 +26,7 @@ Vi mätte senaste versionen av alla 40 scheman i JsonSchema (test) 2026-11-30. A
 6. **Struktur**: inga `$ref` eller `$defs`. Formulärmotorn stöder dem inte, och villkor slutar tyst att fungera inuti dem. Upprepa hellre ett block. Nästla bara med objekt och listor av objekt.
 7. **Typer och format**: håll er till `string`, `object`, `array`, `boolean` och `integer`, och formaten `date`, `time`, `email` och `uuid`. Det är vad som används i dag.
 8. **Bilagor** deklareras på roten:
+
    ```json
    "x-attachments": [{ "key": "UPPER_SNAKE_CASE", "label": "…", "description": "…", "requiredWhen": { … } }]
    ```
@@ -33,6 +34,7 @@ Vi mätte senaste versionen av alla 40 scheman i JsonSchema (test) 2026-11-30. A
    - `key` är samma som bilagans syfte (attachment purpose) i SupportManagement, och samma i alla scheman.
    - `"requiredWhen": {}` betyder alltid obligatorisk. Saknas `requiredWhen` är bilagan frivillig.
    - JsonSchema validerar inte bilagor. Det gör appen.
+
 9. **Stopp**: ett svar som gör att ärendet inte får skickas alls skrivs som `x-stops: [{ "when": …, "text": "…" }]` på roten.
    - Använd det när svaren är giltiga men ärendet inte är möjligt, till exempel att man inte uppfyller kraven för formuläret. Ett fält som är fel ifyllt hör hemma i vanliga schemaregler.
    - `text` förklarar varför och visas under det sista fältet i `when.required` så fort svaren stämmer. Ärendet går inte att skicka.
@@ -46,7 +48,7 @@ Vi mätte senaste versionen av alla 40 scheman i JsonSchema (test) 2026-11-30. A
 
 1. **Widgets**: bara de kanoniska namnen, som är samma i Draken och katlorna: `TextWidget`, `RadiobuttonWidget`, `CheckboxWidget`, `CheckboxGroupWidget`, `SelectWidget`, `ComboboxWidget`, `DateWidget`, `TimeWidget`, `TexteditorWidget`. Ett okänt namn kraschar inte formuläret: fältet får standardkomponenten för sin typ, ostylad, och en varning skrivs i webbläsarens konsol. `TextareaWidget` finns också men är rich text, se Fällor.
 2. **Sektioner**: `ui:sections` med `id`, `title`, `icon`, `defaultOpen` och `fields`. Varje fält står i exakt en sektion. Sektionernas `id` ändras inte, översättningar binder mot dem.
-3. **Övrigt**: `ui:order`, `ui:description` och `ui:options` (till exempel `addable`, `orderable` och `addButtonLabel` för listor).
+3. **Övrigt**: `ui:order`, `ui:description` och `ui:options` (till exempel addable, orderable, addButtonLabel och itemTitle för listor). itemTitle ger raderna rubriker som "Period 1", "Period 2"; utan den heter de "Rad 1", "Rad 2".
 
 ### Versioner
 
