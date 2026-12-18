@@ -4,6 +4,7 @@ import { visibleFields as fieldsVisibleIn } from '@components/json/utils/schema-
 import type { ErrorSchema, ObjectFieldTemplateProps, RJSFSchema, UiSchema } from '@rjsf/utils';
 import { Alert, Disclosure, Label } from '@sk-web-gui/react';
 import { INVALID_FIELD_ATTRIBUTE } from '@utils/focus-first-error';
+import { activeNotices, noticeAnchor, noticesOfSchema } from '@utils/schema-notices';
 import { activeStops, stopAnchor, stopsOfSchema } from '@utils/schema-stops';
 import { icons } from 'lucide-react';
 import React, { useState } from 'react';
@@ -126,32 +127,61 @@ function SectionDisclosure({ section, status, children }: SectionDisclosureProps
   );
 }
 
-/** Stop texts per field they are shown under. Stops are root-level, so only the root has any. */
-function stopsByAnchor(ctx: FormContext | undefined, id: string, formData: unknown): Map<string, string[]> {
-  const byAnchor = new Map<string, string[]>();
+/**
+ * A text shown under a field: a stop (`x-stops`) rules the application out, a notice (`x-notices`)
+ * only reminds the user of something.
+ */
+interface FieldMessage {
+  kind: 'stop' | 'notice';
+  text: string;
+}
+
+/** Stop and notice texts per field they are shown under. Both are root-level, so only the root has any. */
+function messagesByAnchor(ctx: FormContext | undefined, id: string, formData: unknown): Map<string, FieldMessage[]> {
+  const byAnchor = new Map<string, FieldMessage[]>();
   if (id !== 'root') return byAnchor;
 
+  const add = (anchor: string | undefined, message: FieldMessage) => {
+    if (anchor) byAnchor.set(anchor, [...(byAnchor.get(anchor) ?? []), message]);
+  };
   for (const stop of activeStops(stopsOfSchema(ctx?.originalSchema), formData)) {
-    const anchor = stopAnchor(stop);
-    if (anchor) byAnchor.set(anchor, [...(byAnchor.get(anchor) ?? []), stop.text]);
+    add(stopAnchor(stop), { kind: 'stop', text: stop.text });
+  }
+  for (const notice of activeNotices(noticesOfSchema(ctx?.originalSchema), formData)) {
+    add(noticeAnchor(notice), { kind: 'notice', text: notice.text });
   }
   return byAnchor;
 }
 
-/** Puts the stop texts under the content, and marks it for error navigation while a stop holds. */
-function withStops(key: string, content: React.ReactNode, texts: string[]) {
-  if (texts.length === 0) return content;
+/**
+ * Puts the stop and notice texts under the content. While a stop holds, the content is marked for
+ * error navigation; a notice is only information and is announced to screen readers as a status.
+ */
+function withMessages(key: string, content: React.ReactNode, messages: FieldMessage[]) {
+  if (messages.length === 0) return content;
+  const stopped = messages.some((message) => message.kind === 'stop');
   return (
-    <div key={key} {...{ [INVALID_FIELD_ATTRIBUTE]: key }} data-cy="schema-stop">
+    <div
+      key={key}
+      {...(stopped ? { [INVALID_FIELD_ATTRIBUTE]: key, 'data-cy': 'schema-stop' } : { 'data-cy': 'schema-notice' })}
+    >
       {content}
-      {texts.map((text) => (
-        <Alert key={text} type="error" className="mt-16">
-          <Alert.Icon />
-          <Alert.Content>
-            <Alert.Content.Description>{text}</Alert.Content.Description>
-          </Alert.Content>
-        </Alert>
-      ))}
+      {messages.map(({ kind, text }) => {
+        const alert = (
+          <Alert type={kind === 'stop' ? 'error' : 'info'}>
+            <Alert.Icon />
+            <Alert.Content>
+              <Alert.Content.Description>{text}</Alert.Content.Description>
+            </Alert.Content>
+          </Alert>
+        );
+        // The Alert takes no role, so a notice is wrapped in a status region to be read out.
+        return (
+          <div key={`${kind}-${text}`} role={kind === 'notice' ? 'status' : undefined} className="mt-16">
+            {alert}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -167,7 +197,7 @@ function renderFields(
   rowFieldNames: Set<string>,
   renderedRows: Set<string>,
   compact = false,
-  stops = new Map<string, string[]>()
+  messages = new Map<string, FieldMessage[]>()
 ) {
   return fieldNames.map((fieldName) => {
     // Skip hidden fields
@@ -185,7 +215,7 @@ function renderFields(
       const visibleRowFields = row.fields.filter((f) => visibleFields.has(f));
       if (visibleRowFields.length === 0) return null;
 
-      return withStops(
+      return withMessages(
         rowKey,
         <div
           key={rowKey}
@@ -200,7 +230,7 @@ function renderFields(
               : null;
           })}
         </div>,
-        visibleRowFields.flatMap((f) => stops.get(f) ?? [])
+        visibleRowFields.flatMap((f) => messages.get(f) ?? [])
       );
     }
 
@@ -209,7 +239,9 @@ function renderFields(
 
     // Standalone field
     const prop = properties.find((p) => p.name === fieldName);
-    return prop ? withStops(fieldName, <div key={fieldName}>{prop.content}</div>, stops.get(fieldName) ?? []) : null;
+    return prop ?
+        withMessages(fieldName, <div key={fieldName}>{prop.content}</div>, messages.get(fieldName) ?? [])
+      : null;
   });
 }
 
@@ -247,7 +279,7 @@ export function ObjectFieldTemplate(props: ObjectFieldTemplateProps) {
   // Get field order from uiSchema or use properties order
   const order = uiSchema?.['ui:order'] ?? properties.map((p) => p.name);
 
-  const stops = stopsByAnchor(ctx, props.idSchema.$id, formData);
+  const messages = messagesByAnchor(ctx, props.idSchema.$id, formData);
 
   const visibleFields = fieldsVisibleIn(
     objectSchema,
@@ -263,7 +295,7 @@ export function ObjectFieldTemplate(props: ObjectFieldTemplateProps) {
     const renderedRows = new Set<string>();
     const renderedFields = (
       <div className="flex flex-col gap-32">
-        {renderFields(order, properties, visibleFields, rows, rowFieldNames, renderedRows, compact, stops)}
+        {renderFields(order, properties, visibleFields, rows, rowFieldNames, renderedRows, compact, messages)}
       </div>
     );
 
@@ -317,7 +349,7 @@ export function ObjectFieldTemplate(props: ObjectFieldTemplateProps) {
                 rowFieldNames,
                 renderedRows,
                 compact,
-                stops
+                messages
               )}
             </div>
           );
@@ -339,7 +371,7 @@ export function ObjectFieldTemplate(props: ObjectFieldTemplateProps) {
                 rowFieldNames,
                 renderedRows,
                 false,
-                stops
+                messages
               )}
             </div>
           </SectionDisclosure>
@@ -357,7 +389,7 @@ export function ObjectFieldTemplate(props: ObjectFieldTemplateProps) {
             rowFieldNames,
             renderedRows,
             compact,
-            stops
+            messages
           )}
         </div>
       )}
