@@ -38,5 +38,16 @@
     "required_time": "fyll i en tid",
     "required_choice": "välj ett svar",
     "required_text": "fyll i ett svar"
+  },
+  "list": {
+    "title": "Formulär",
+    "description": "Välj formuläret du vill fylla i.",
+    "loading": "Laddar formulären",
+    "empty": "Det finns inga formulär att fylla i just nu.",
+    "load_error": {
+      "title": "Formulären kunde inte hämtas",
+      "text": "Något gick fel när formulären skulle hämtas. Försök igen om en stund.",
+      "retry": "Försök igen"
+    }
   }
 }
