@@ -32,3 +32,21 @@ export const getLatestFormSchema = async (schemaName: string): Promise<SchemaRes
     throw error;
   }
 };
+
+/** A form as the form list shows it. `formKey` is its id in the route, /formular/{formKey}. */
+export interface FormSummary {
+  formKey: string;
+  name: string;
+  description?: string;
+}
+
+/**
+ * Every form a signed-in user can fill in. There is no API for the list yet, so without mocks the
+ * list cannot be fetched and the page says so.
+ */
+export const listForms = async (): Promise<FormSummary[]> => {
+  if (!useMocks) throw new Error('There is no API for the form list yet');
+
+  const { listMockForms } = await import('../mocks/mock-form-schemas');
+  return listMockForms();
+};

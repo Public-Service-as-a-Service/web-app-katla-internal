@@ -1,4 +1,5 @@
 import type { SchemaResponseDTO } from '@data-contracts/backend/data-contracts';
+import type { FormSummary } from '@services/form-schema-service';
 
 import sickLeaveSchema from './schemas/lia-test-sick-leave.schema.json';
 import sickLeaveUiSchema from './schemas/lia-test-sick-leave.ui-schema.json';
@@ -21,3 +22,14 @@ const MOCK_FORM_SCHEMAS: Record<string, SchemaResponseDTO> = {
 };
 
 export const getMockFormSchema = (schemaName: string): SchemaResponseDTO | undefined => MOCK_FORM_SCHEMAS[schemaName];
+
+/** The mock forms as the form list shows them: name and description come from the schema. */
+export const listMockForms = (): FormSummary[] =>
+  Object.entries(MOCK_FORM_SCHEMAS).map(([formKey, form]) => {
+    const { title, description } = form.schema as { title?: unknown; description?: unknown };
+    return {
+      formKey,
+      name: typeof title === 'string' ? title : (form.name ?? formKey),
+      description: typeof description === 'string' ? description : undefined,
+    };
+  });

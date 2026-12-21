@@ -3,12 +3,20 @@ import type { RJSFSchema, UiSchema } from '@rjsf/utils';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { getMockFormSchema } from './mock-form-schemas';
+import { getMockFormSchema, listMockForms } from './mock-form-schemas';
 
 describe('mock form schemas', () => {
   it('has the sick leave form and nothing under unknown names', () => {
     expect(getMockFormSchema('lia-test-sick-leave')?.schemaId).toBe('mock_lia-test-sick-leave_1.0');
     expect(getMockFormSchema('unknown')).toBeUndefined();
+  });
+
+  it('lists the forms by the title and description in their schema', () => {
+    expect(listMockForms()).toContainEqual({
+      formKey: 'lia-test-sick-leave',
+      name: 'Anmälan om sjukfrånvaro',
+      description: expect.stringContaining('För dig som chef.') as unknown,
+    });
   });
 
   it('renders the sick leave form with the form engine', () => {
