@@ -80,8 +80,9 @@ const LoginContent: React.FC = () => {
 
   return (
     <EmptyLayout>
-      <div className="min-h-screen bg-background-100">
-        <header className="bg-vattjom-background-100 h-[13.6rem] flex items-center px-64">
+      {/* Same background and header colours as the rest of the app, in both light and dark mode */}
+      <div className="min-h-screen bg-background-content">
+        <header className="bg-background-content shadow-100 h-[13.6rem] flex items-center px-64">
           <Logo className="h-72" aria-label="Sundsvalls kommun" />
         </header>
 
