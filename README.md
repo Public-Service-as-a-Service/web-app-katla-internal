@@ -1,75 +1,175 @@
-# Projektnamn
+# KatlaPortal
+
+Interna formulär för medarbetare i Sundsvalls kommun. Formulären kan komma från vilken förvaltning eller avdelning som helst. De första är Lön och pensions, till exempel anmälan om sjukfrånvaro.
+
+Formulären är data, inte kod. Varje formulär är ett JSON Schema och ett UI-schema, och appen ritar formuläret från dem. Ett nytt formulär behöver alltså inget nytt i koden. Hur schemana skrivs står i [riktlinjen för formulärscheman](./docs/riktlinje-formularscheman.md).
+
+Repot har tre delar:
+
+- **`frontend/`**: Next.js (App Router), där användarna fyller i formulären
+- **`backend/`**: Express, som sköter inloggningen och hämtar formulären från kommunens API:er
+- **`admin/`**: administrationsgränssnitt, se [Dokumentation om Admin](./admin/README.md)
 
 ## APIer som används
 
-Dessa APIer används i projektet, applikationsanvändaren i WSO2 måste prenumerera på dessa.
-Systemet utgår ifrån [api-config.ts](./backend/src/config/api-config.ts) där dessa står specificerade.
+Applikationsanvändaren i WSO2 måste prenumerera på dessa API:er. De står i [api-config.ts](./backend/src/config/api-config.ts).
 
-## Utveckling
+| API             | Version | Används till                          |
+| --------------- | ------- | ------------------------------------- |
+| jsonschema      | 1.0     | Formulärens JSON Schema och UI-schema |
+| simulatorserver | 2.0     | Kvar från startmallen                 |
+
+<!-- TODO(backend): Kontrollera listan. Lägg till api-service-forms och anställnings-API:t när de används, och ta bort simulatorserver om den inte behövs. -->
+
+## Kom igång
 
 ### Krav
 
-- Node 24 (samma version som CI; se `.nvmrc`)
-- Yarn
+- Node 24 (samma version som CI, se `.nvmrc`)
+- Yarn 1
 
-### Steg för steg
-
-1. Klona ner repot till en mapp "<web-app-projektnamn>" och skapa nytt git repo
+### 1. Klona och installera
 
 ```
-npx tiged --mode=git git@github.com:Sundsvallskommun/web-app-starter.git <web-app-projektnamn>
-cd <web-app-projektnamn>
-git init
-```
-
-2. Installera dependencies. Kör i roten (sätter upp git-hooks via husky) och i varje paket:
-
-```
-yarn install            # rot: husky, commitlint, lint-staged
+git clone https://github.com/Public-Service-as-a-Service/web-app-katla-internal.git
+cd web-app-katla-internal
+yarn install
 cd backend && yarn install && cd ..
 cd frontend && yarn install && cd ..
 cd admin && yarn install && cd ..
 ```
 
-Om du behöver ett administrationsgränssnitt, se [Dokumentation om Admin](./admin/README.md).
+`yarn install` i roten sätter upp git-hooks (husky, commitlint och lint-staged).
 
-3. Skapa .env-fil för `frontend`
+### 2. Skapa .env-filer
 
 ```
 cd frontend
 cp .env-example .env
-```
-
-Redigera `.env` för behov, för utveckling bör exempelvärdet fungera.
-
-4. Skapa .env-fil för `backend`
-
-```
-cd backend
+cd ../backend
 cp .env.example.local .env.development.local
 cp .env.example.local .env.test.local
 ```
 
-redigera `.env.development.local` för behov. URLer, nycklar och cert behöver fyllas i korrekt.
+Exempelvärdena i `frontend/.env` fungerar för utveckling. Backendens värden beskrivs under [Backend](#backend).
 
-- `CLIENT_KEY` och `CLIENT_SECRET` måste fyllas i för att APIerna ska fungera, du måste ha en applikation från WSO2-portalen som abonnerar på de microtjänster du anropar
-- `MUNICIPALITY_ID` måste anges vid backendens uppstart och används vid anrop till JsonSchema-API:t.
-- `SAML_ENTRY_SSO` behöver pekas till en SAML IDP
-- `SAML_IDP_PUBLIC_CERT` ska stämma överens med IDPens cert
-- `SAML_PRIVATE_KEY` och `SAML_PUBLIC_KEY` behöver bara fyllas i korrekt om man kör mot en riktig IDP
+### 3. Välj hur du vill köra appen
 
-5. Synca datamodeller för api:er
+Det finns två sätt, beroende på om du har tillgång till backendens API:er och inloggningen.
 
-   Se till att README och /backend/src/config/api-config.ts matchar och justera utefter de api:er som önskas användas.
-   - För backend, i /backend kör `yarn generate:contracts` för att få ned de senaste datamodellerna för samtliga api:er
-     -- Justera om så behövs utifrån de uppdaterade modellerna
+**Med mockar, utan backend och inloggning.** Snabbast, och fungerar hemifrån utan VPN. Sätt i `frontend/.env`:
 
-   - För frontend, se till att backend är igång (`yarn dev`), i /frontend kör `yarn generate:contracts` för att synca backend med frontend
-     -- Justera om så behövs utifrån de uppdaterade modellerna
+```
+NEXT_PUBLIC_USE_MOCKS=true
+NEXT_PUBLIC_PROTECTED_ROUTES=
+```
 
-   Genererade filer ska inte handredigeras.
+Starta bara frontend:
 
-### Backend-routes och autentisering
+```
+cd frontend
+yarn dev
+```
+
+Gå till http://localhost:3000/formular. Du ser listan med formulären i mockarna.
+
+**Med backend och inloggning.** Kräver att backendens `.env.development.local` är ifylld och att du når Fake IdP (se [Inloggning med Fake IdP](#inloggning-med-fake-idp)). Behåll `NEXT_PUBLIC_PROTECTED_ROUTES=/formular` i `frontend/.env` och starta båda i varsin terminal:
+
+```
+cd backend
+yarn dev
+```
+
+```
+cd frontend
+yarn dev
+```
+
+Backend kör på http://localhost:3001 och frontend på http://localhost:3000. Mockarna kan vara på även här: då kommer inloggningen från backend men formulären från `src/mocks/`.
+
+## Frontend
+
+### Miljövariabler
+
+| Variabel                       | Vad den gör                                                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_USE_MOCKS`        | `true` läser formulären från `frontend/src/mocks/` i stället för backend. Bara för utveckling.                                              |
+| `NEXT_PUBLIC_PROTECTED_ROUTES` | Kommaseparerade sökvägar som kräver inloggning, till exempel `/formular`. Tom betyder att ingen sida kräver inloggning. Aldrig tom i drift. |
+| `NEXT_PUBLIC_START_PAGE_URL`   | Vart "Min startsida" leder: sidhuvudet, brödsmulan, Avbryt och felsidorna. I dag `/formular`, tills kommunens Min startsida finns.          |
+| `NEXT_PUBLIC_API_URL`          | Backendens adress, som webbläsaren anropar.                                                                                                 |
+| `INTERNAL_API_URL`             | Backendens adress från servern, för hälsokontrollen. I Compose `http://backend:3000/api`.                                                   |
+
+Proxyn (`src/proxy.ts`), som kräver inloggning, läser inte `.env` direkt utan den genererade filen `middleware-envs.js`. Den skapas av `yarn dev` och `yarn build`. **Starta om `yarn dev` efter varje ändring i `.env`**, annars gäller de gamla värdena.
+
+### Mockdata
+
+Med `NEXT_PUBLIC_USE_MOCKS=true` kommer formulären från `frontend/src/mocks/`:
+
+- `mock-form-schemas.ts`: alla mockformulär. Nyckeln är formulärets id i adressen, till exempel `/formular/lia-test-sick-leave`.
+- `schemas/`: JSON Schema och UI-schema för varje mockformulär.
+- `schemas/test/`: scheman av olika slag som testerna kör genom formulärmotorn (`schema-form.any-schema.test.tsx`), bland annat tre från katla-external och några specialfall.
+
+Så lägger du till ett mockformulär:
+
+1. Lägg `<namn>.schema.json` och `<namn>.ui-schema.json` i `src/mocks/schemas/`.
+2. Importera dem i `mock-form-schemas.ts` och lägg till en post med `schemaId`, `name`, `version`, `schema` och `uiSchema`.
+3. Starta om `yarn dev` och gå till `/formular/<namn>`.
+
+Skapa JSON-filerna i VS Code. PowerShells `Set-Content -Encoding UTF8` sparar dem med BOM, och då går de inte att läsa (se [Vanliga fel](#vanliga-fel)).
+
+### Formulärmotorn
+
+Formulären ritas av `src/components/json/` med [react-jsonschema-form](https://rjsf-team.github.io/react-jsonschema-form/) och kommunens komponenter i sk-web-gui. Valideringen följer JSON Schema 2020-12. Motorn läser också appens egna nycklar i schemat, till exempel stopp (`x-stops`), infotexter (`x-notices`) och bilagor (`x-attachments`). Vad som går att skriva i ett schema, och hur, står i [riktlinjen för formulärscheman](./docs/riktlinje-formularscheman.md).
+
+### Startsidan
+
+Efter inloggningen kommer användaren till `NEXT_PUBLIC_START_PAGE_URL`. Där ligger i dag en tillfällig lista med alla formulär (`/formular`). När kommunens Min startsida finns räcker det att ändra variabeln, och listan tas bort.
+
+### Ljust och mörkt läge
+
+Appen följer datorns inställning. Färgerna kommer från sk-web-gui:s tema, så använd temats klasser (till exempel `bg-background-content` och `text-dark-primary`) och inga egna färger.
+
+### Språkstöd
+
+Texterna ligger i `frontend/locales/<språk>/<namespace>.json`, till exempel `locales/sv/forms.json`, och används med `useTranslation` från react-i18next. Bara svenska finns i dag.
+
+Så lägger du till ett språk:
+
+1. Lägg till språket i `locales` i `frontend/src/app/i18nConfig.ts`.
+2. Skapa `frontend/locales/<språk>/` med samma filer som `locales/sv/`.
+
+Formulärens texter kommer från schemana och översätts inte här. Se riktlinjen.
+
+Som hjälp i VS Code rekommenderas [i18n Ally](https://marketplace.visualstudio.com/items?itemName=Lokalise.i18n-ally).
+
+## Backend
+
+### Miljövariabler
+
+Redigera `backend/.env.development.local`. URL:er, nycklar och certifikat behöver fyllas i rätt.
+
+- `CLIENT_KEY` och `CLIENT_SECRET`: krävs för att API:erna ska fungera. Du behöver en applikation i WSO2-portalen som prenumererar på API:erna ovan.
+- `MUNICIPALITY_ID`: kommunens nummer, `2281` för Sundsvall. Krävs vid start och skickas med anropen till JsonSchema-API:t.
+- `SAML_ENTRY_SSO`: inloggningstjänstens adress. Lokalt är det Fake IdP.
+- `SAML_IDP_PUBLIC_CERT`: ska stämma med inloggningstjänstens certifikat.
+- `SAML_PRIVATE_KEY` och `SAML_PUBLIC_KEY`: behöver bara fyllas i rätt mot en riktig inloggningstjänst.
+
+### Inloggning med Fake IdP
+
+Lokalt loggar man in via Fake IdP i stället för kommunens riktiga inloggning. Fake IdP nås bara inifrån kommunens nät eller via VPN. Hemifrån utan VPN, använd mockarna och en tom `NEXT_PUBLIC_PROTECTED_ROUTES`.
+
+<!-- TODO(backend): Fyll i Fake IdP:s adress för SAML_ENTRY_SSO, var man får certifikatet och nycklarna, och hur man loggar in som en testanvändare. -->
+
+### Synka datamodeller
+
+Typerna går hela vägen från kommunens API:er till frontend, och de genererade filerna ska aldrig ändras för hand. Se [AGENTS.md](./AGENTS.md).
+
+- **Backend:** kör `yarn generate:contracts` i `backend/` för att hämta de senaste datamodellerna för API:erna i `api-config.ts`.
+- **Frontend:** starta backend (`yarn dev`) och kör sedan `yarn generate:contracts` i `frontend/` för att hämta backendens modeller.
+
+<!-- TODO(backend): Kontrollera att generate:contracts fungerar i båda paketen. -->
+
+### Routes och autentisering
 
 Alla routes i backenden kräver autentisering som standard — en inloggad session måste finnas, annars svarar servern 401. Det är inte möjligt att råka glömma bort skyddet på en ny endpoint.
 
@@ -108,7 +208,14 @@ Motiveringstexten loggas vid uppstart och fångas i ett snapshot-test, så varje
 | `src/tests/default-auth.runtime.test.ts`  | Runtime: varje oskyddad route svarar 401 utan session                                 |
 | `src/tests/default-auth.swagger.test.ts`  | Swagger UI är nåbar utan session                                                      |
 
-### Kvalitetsgrindar & test
+## Arbetssätt
+
+- Branchnamn, kommentarer i koden och commitmeddelanden skrivs på engelska.
+- Varje PR utgår från `develop` och fyller i PR-mallen.
+- `yarn verify` körs före varje push, och måste gå igenom.
+- Mer om konventionerna och kvalitetskraven finns i [AGENTS.md](./AGENTS.md).
+
+### Kvalitetsgrindar och tester
 
 Repot har strikta, type-aware kvalitetsgrindar. Kör hela sviten från roten med `yarn verify`
 (fan-out till `backend`, `frontend` och `admin`) eller per paket:
@@ -128,39 +235,16 @@ Git-hooks (husky): **pre-commit** (console.log- + PII-scan + lint-staged), **com
 (Conventional Commits), **pre-push** (`yarn verify` för alla paket).
 Använd inte `--no-verify` för att kringgå dem — åtgärda grundorsaken. Se [AGENTS.md](./AGENTS.md).
 
-### Språkstöd
+## Vanliga fel
 
-För språkstöd används [next-i18next](https://github.com/i18next/next-i18next).
+**`yarn type-check` klagar på `.next/types/...` efter att en sida har flyttats eller döpts om.** Next har kvar typer för den gamla platsen. Ta bort `frontend/.next` och kör igen.
 
-Placera dina språkfiler i `frontend/public/locales/<locale>/<namespace>.json`.
+**"Unable to make a module from invalid JSON".** JSON-filen har fått en BOM i början. Spara den som UTF-8 utan BOM, till exempel i VS Code via "UTF-8 with BOM" längst ner till höger, "Save with Encoding" och "UTF-8".
 
-För ytterligare information om språkstöd i `admin` se [Dokumentation om Admin](./admin/README.md)
+**PowerShell hittar inte en sökväg med `[locale]` eller `[formId]`.** Hakparenteserna läses som ett mönster. Använd `-LiteralPath`, till exempel `Remove-Item -LiteralPath "src/app/[locale]/exempel"`, och `":(literal)sökväg"` i git.
 
-För att det ska fungera med **Next.js** och **SSR** måste du skicka med språkdatat till ServerSideProps.
-Det gör du genom att lägga till följande till dina page-komponenter (behövs ej i subkomponenter).
+**"Tjänsten går inte att nå just nu" på inloggningssidan, eller "fetch failed".** Frontend får inget svar från backend. Starta backend, eller kontrollera att ingen gammal process upptar port 3001: `netstat -ano | findstr :3001` på Windows.
 
-```
-export const getServerSideProps = async ({ locale }) => ({
-  props: {
-    ...(await serverSideTranslations(locale, [<namespaces>])),
-  },
-});
-```
+**Inloggningen går inte igenom.** Kontrollera SAML-inställningarna i backend och att du når Fake IdP. Utan VPN går det inte hemifrån.
 
-För att lägga till ett ytterligare språk i frontend, skapa en mapp med språkets namn och lägg till språket i `frontend/src/app/i18nConfig.ts`.
-
-**Exempel för tyska:**
-Skapa `frontend/public/locales/de/common.json`.
-Ändra next-i18next.config.js:
-
-```
-module.exports = {
-  i18n: {
-    defaultLocale: 'sv',
-    locales: ['sv', 'de'],
-  },
- ...
-};
-```
-
-Som hjälp i VSCode rekommenderas [i18n Ally](https://marketplace.visualstudio.com/items?itemName=Lokalise.i18n-ally).
+**En ändring i `frontend/.env` gör ingen skillnad.** Starta om `yarn dev`. Proxyn läser den genererade `middleware-envs.js`, som bara skapas vid start.
